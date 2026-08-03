@@ -176,7 +176,10 @@
                     <option value="Lanche da Tarde">Lanche da Tarde</option>
                     <option value="Almoço">Almoço</option>
                 </select>
-                <input type="time" id="horario" required title="Horário de Saída">
+                <!-- SELECT PREDEFINIDO GERADO A CADA 20 MINUTOS -->
+                <select id="horario" required title="Horário de Saída">
+                    <option value="" disabled selected>Horário...</option>
+                </select>
                 <input type="text" id="observação" placeholder="Obs (motivo atraso/adiantamento)" style="max-width: 220px;">
                 <button type="submit">Marcar (+20 min)</button>
             </form>
@@ -258,6 +261,33 @@
         let alertaTocando = false;
 
         document.getElementById('titulo-data').innerText = `Agendar Saída - ${hoje} (Pausa de 20 min)`;
+
+        // Geração Automática de Horários Pré-definidos a partir das 08:30 (Intervalos de 20 min)
+        function popularHorariosPredefinidos() {
+            const selectHorario = document.getElementById('horario');
+            let hora = 8;
+            let minuto = 30; // Começa as 08:30
+
+            while (hora < 20) { // Gera horários até pouco antes das 20:00
+                let horaFormatada = String(hora).padStart(2, '0');
+                let minutoFormatado = String(minuto).padStart(2, '0');
+                
+                let option = document.createElement('option');
+                option.value = `${horaFormatada}:${minutoFormatado}`;
+                option.textContent = `${horaFormatada}:${minutoFormatado}`;
+                
+                selectHorario.appendChild(option);
+
+                // Incrementa 20 minutos
+                minuto += 20;
+                
+                // Ajusta a hora caso os minutos passem de 59
+                if (minuto >= 60) {
+                    minuto -= 60; // Desconta 60 minutos para encontrar o restante
+                    hora++;
+                }
+            }
+        }
 
         function salvarDados() {
             localStorage.setItem('banco_pausas_nex', criptografar(bancoDeDados));
@@ -499,6 +529,7 @@
         };
 
         // Inicialização
+        popularHorariosPredefinidos(); // Chama a função para preencher os horários do dropdown
         renderizarTabelaHoje();
         setInterval(verificarAlertas, 30000); // Atualiza os alarmes e os badges de status a cada 30s
         verificarAlertas(); 
