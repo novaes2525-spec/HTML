@@ -1,152 +1,508 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NexaPrime – Streaming Premium por R$29,90</title>
-  <meta name="description" content="Mais de 200 canais em 4K, futebol ao vivo, séries, filmes e desenhos infantis por apenas R$29,90/mês." />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEX TELECOM - Controle de Pausas</title>
+    <!-- Biblioteca CryptoJS para Criptografia Forte -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        :root {
+            /* TEMA CLARO - NEX TELECOM */
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --card-bg: #fff;
+            --border-color: #ddd;
+            --primary: #002D62; /* Azul Escuro */
+            --btn-success: #FF6600; /* Laranja */
+            --btn-success-hover: #CC5200;
+            --btn-historico: #002D62;
+            --btn-historico-hover: #001A3D;
+        }
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body{ font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
-    .glass{ backdrop-filter: blur(12px); background: rgba(15, 23, 42, 0.55); }
-  </style>
+        body.dark-mode {
+            /* TEMA ESCURO - NEX TELECOM */
+            --bg-color: #0b1320;
+            --text-color: #e0e0e0;
+            --card-bg: #15243b;
+            --border-color: #1e3354;
+            --primary: #FF6600;
+            --btn-historico: #FF6600;
+            --btn-historico-hover: #CC5200;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1, h2 { text-align: center; color: var(--primary); }
+        
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        #alert-box {
+            background-color: #ffeb3b;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #fbc02d;
+            display: none;
+            animation: piscar 1.5s infinite;
+        }
+
+        @keyframes piscar {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 15px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        input[type="text"] { flex: 1; min-width: 150px; }
+
+        button {
+            background-color: var(--btn-success);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: var(--btn-success-hover); }
+        
+        .btn-tema { background-color: #555; color: white; border: none; }
+        .btn-tema:hover { background-color: #333; }
+        
+        .btn-historico { background-color: var(--btn-historico); color: white; border: none; }
+        .btn-historico:hover { background-color: var(--btn-historico-hover); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        th { background-color: var(--primary); color: white; }
+        body.dark-mode th { color: #fff; background-color: #FF6600; }
+
+        .btn-remover { background-color: #e74c3c; padding: 5px 8px; font-size: 12px; color: white; border: none; border-radius: 4px; }
+        .btn-remover:hover { background-color: #c0392b; }
+
+        .btn-obs { background-color: #3498db; padding: 5px 8px; font-size: 12px; color: white; border: none; border-radius: 4px; }
+        .btn-obs:hover { background-color: #2980b9; }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            display: inline-block;
+        }
+        .status-aguardando { background-color: #3498db; color: #fff; }
+        .status-em-pausa { background-color: #f39c12; color: #fff; }
+        .status-atrasado { background-color: #e74c3c; color: #fff; animation: piscar 1s infinite; }
+        .status-concluido { background-color: #27ae60; color: #fff; }
+
+        .obs-texto { font-style: italic; color: #888; font-size: 12px; display: block; margin-top: 3px; }
+
+        #historico-box { display: none; }
+    </style>
 </head>
-<body class="min-h-screen bg-gradient-to-b from-purple-900 via-purple-800 to-purple-950 text-white">
-  <!-- Header -->
-  <header class="sticky top-0 z-40 glass border-b border-white/10">
-    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-      <a href="#" class="text-2xl md:text-3xl font-extrabold tracking-wide">NexaPrime</a>
-      <nav class="hidden md:flex items-center gap-8 text-sm">
-        <a href="#beneficios" class="hover:text-pink-300 transition">Benefícios</a>
-        <a href="#plano" class="hover:text-pink-300 transition">Plano</a>
-        <a href="#contato" class="hover:text-pink-300 transition">Contato</a>
-        <a href="#plano" class="ml-2 inline-flex items-center gap-2 rounded-2xl bg-pink-500 px-4 py-2 font-semibold hover:bg-pink-600 transition">Assine por R$29,90</a>
-      </nav>
-    </div>
-  </header>
+<body>
 
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="mx-auto max-w-7xl px-6 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
-      <div>
-        <h1 class="text-4xl md:text-6xl font-extrabold leading-[1.1]">
-          Tudo que você ama em <span class="text-pink-400">4K</span> por
-          <span class="text-pink-400">R$29,90</span>/mês
-        </h1>
-        <p class="mt-5 text-lg text-white/80">
-          +200 canais, futebol ao vivo, séries, filmes e desenhos infantis. Qualidade premium, experiência sem complicação.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#plano" class="inline-flex items-center justify-center rounded-2xl bg-pink-500 px-6 py-3 text-base font-semibold hover:bg-pink-600 transition shadow-lg">Assinar agora</a>
-          <a href="#beneficios" class="inline-flex items-center justify-center rounded-2xl bg-white/10 px-6 py-3 text-base font-semibold hover:bg-white/20 transition">Ver benefícios</a>
-        </div>
-      </div>
-      <div class="relative">
-        <!-- Mock banner box -->
-        <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-fuchsia-600/30 to-purple-700/30 p-2 shadow-2xl">
-          <div class="aspect-video w-full rounded-2xl bg-black/50 grid place-items-center text-center p-6">
-            <div>
-              <div class="mx-auto mb-4 h-16 w-16 rounded-full bg-white/10 grid place-items-center">
-                <!-- Play icon -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-white/90"><path d="M8.25 5.75a.75.75 0 0 1 1.125-.65l8.25 5.25a.75.75 0 0 1 0 1.3l-8.25 5.25A.75.75 0 0 1 8.25 16.25V5.75Z"/></svg>
-              </div>
-              <p class="text-white/80">Prévia do seu conteúdo em 4K</p>
-            </div>
-          </div>
-        </div>
-        <p class="mt-3 text-sm text-white/60 text-center">Substitua esta prévia por sua imagem/banner quando desejar.</p>
-      </div>
+    <div class="header-top">
+        <button class="btn-tema" onclick="toggleTema()">🌙 Alternar Tema</button>
+        <button class="btn-historico" onclick="toggleHistorico()">📅 Ver Histórico</button>
     </div>
-  </section>
 
-  <!-- Benefícios -->
-  <section id="beneficios" class="py-16 md:py-20 bg-purple-950/40">
-    <div class="mx-auto max-w-7xl px-6">
-      <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-12">Tudo incluído no plano único</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Card -->
-        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
-          <div class="h-12 w-12 rounded-xl bg-white/10 grid place-items-center mb-4">
-            <!-- Soccer ball -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.75 3.06 3.9 1.5.9 3.96-2.52 3.07-3.52-.21-2.28-2.78 1.02-3.88 2.5-1.66ZM6.2 8.58l2.4-.02-1 3.8-2.37 1.3a8.5 8.5 0 0 1 .97-5.08Zm-1.1 6.41 2.6-1.42 2.1 2.56-.8 2.9a8.5 8.5 0 0 1-3.9-4.04Zm7.4 4.96-2.86-1.1.8-2.9 3.53.21 2.1 2.58a8.5 8.5 0 0 1-3.67 1.21Zm5.04-2.76-2.11-2.6 2.53-3.08 2.01.17a8.5 8.5 0 0 1-2.43 5.51ZM16.8 4.7a8.5 8.5 0 0 1 2.95 2.62l-.83 3.09-2.04-.17-.9-3.96.82-1.58Z"/></svg>
-          </div>
-          <h3 class="font-bold text-lg mb-1">Futebol ao vivo</h3>
-          <p class="text-white/70 text-sm">Principais campeonatos, pré-jogo e debates esportivos.</p>
+    <h1>☕ NEX TELECOM - Quadro de Pausas</h1>
+    
+    <div id="alert-box"></div>
+
+    <!-- Seção Principal (Hoje) -->
+    <div id="hoje-box">
+        <div class="card">
+            <h2 id="titulo-data">Agendar Saída (Pausa de 20 min)</h2>
+            <form id="form-pausa">
+                <input type="text" id="nome" placeholder="Seu Nome" required>
+                <select id="tipo" required>
+                    <option value="" disabled selected>Tipo de Pausa...</option>
+                    <option value="Café da Manhã">Café da Manhã (Até 10:00)</option>
+                    <option value="Lanche da Tarde">Lanche da Tarde</option>
+                    <option value="Almoço">Almoço</option>
+                </select>
+                <input type="time" id="horario" required title="Horário de Saída">
+                <input type="text" id="observação" placeholder="Obs (motivo atraso/adiantamento)" style="max-width: 220px;">
+                <button type="submit">Marcar (+20 min)</button>
+            </form>
         </div>
-        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
-          <div class="h-12 w-12 rounded-xl bg-white/10 grid place-items-center mb-4">
-            <!-- Movie clapper -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M2.25 12.75A1.5 1.5 0 0 1 3.75 11.25h16.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-6ZM3 8.25a1.5 1.5 0 0 1 1.5-1.5h12.75l2.25 3H3V8.25ZM6.75 3h2.5L12 6h-2.5L6.75 3Zm5 0h2.5L17 6h-2.5L11.75 3Z"/></svg>
-          </div>
-          <h3 class="font-bold text-lg mb-1">Filmes & Séries</h3>
-          <p class="text-white/70 text-sm">Catálogo atualizado e maratonas sem limites.</p>
+
+        <div class="card">
+            <h2>Programação de Hoje</h2>
+            <table id="tabela-pausas">
+                <thead>
+                    <tr>
+                        <th>Saída</th>
+                        <th>Retorno</th>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Observações</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
         </div>
-        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
-          <div class="h-12 w-12 rounded-xl bg-white/10 grid place-items-center mb-4">
-            <!-- TV icon -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M3 5.25A2.25 2.25 0 0 1 5.25 3h13.5A2.25 2.25 0 0 1 21 5.25v9A2.25 2.25 0 0 1 18.75 16.5H5.25A2.25 2.25 0 0 1 3 14.25v-9Zm2.25 10.5h13.5a3.75 3.75 0 0 0 3.75-3.75V18a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18v-6.75A3.75 3.75 0 0 0 5.25 15.75Z"/></svg>
-          </div>
-          <h3 class="font-bold text-lg mb-1">+200 Canais em 4K</h3>
-          <p class="text-white/70 text-sm">Canais nacionais e internacionais com qualidade máxima.</p>
-        </div>
-        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
-          <div class="h-12 w-12 rounded-xl bg-white/10 grid place-items-center mb-4">
-            <!-- Kids icon -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5Zm-3 7.5a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25Zm6 0a1.125 1.125 0 1 1 0-2.25 1.125 1.125 0 0 1 0 2.25ZM7.5 13.5a4.5 4.5 0 0 0 9 0H7.5Z"/></svg>
-          </div>
-          <h3 class="font-bold text-lg mb-1">Infantil</h3>
-          <p class="text-white/70 text-sm">Desenhos e canais educativos para toda a família.</p>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- Plano Único -->
-  <section id="plano" class="py-16 md:py-20">
-    <div class="mx-auto max-w-7xl px-6">
-      <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-8">Plano Completo</h2>
-      <div class="mx-auto max-w-xl rounded-3xl border border-pink-400/60 bg-white/5 p-8 text-center shadow-2xl">
-        <p class="text-sm uppercase tracking-widest text-pink-300 mb-2">Preço único</p>
-        <div class="text-5xl font-extrabold"><span class="text-pink-400">R$29,90</span> <span class="text-base font-semibold text-white/70">/ mês</span></div>
-        <ul class="mt-6 space-y-3 text-left text-white/85">
-          <li class="flex items-start gap-3"><span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-pink-400"></span> +200 canais em 4K</li>
-          <li class="flex items-start gap-3"><span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-pink-400"></span> Futebol ao vivo</li>
-          <li class="flex items-start gap-3"><span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-pink-400"></span> Filmes e séries atualizados</li>
-          <li class="flex items-start gap-3"><span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-pink-400"></span> Conteúdo infantil</li>
-          <li class="flex items-start gap-3"><span class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-pink-400"></span> Acesso em múltiplos dispositivos</li>
-        </ul>
-        <a href="https://wa.me/557193406979" class="mt-8 inline-flex w-full items-center justify-center rounded-2xl bg-pink-500 px-6 py-3 text-base font-semibold hover:bg-pink-600 transition shadow-lg">Assinar pelo WhatsApp</a>
-        <p class="mt-3 text-xs text-white/60">Sem fidelidade. Suporte rápido.</p>
-      </div>
+    <!-- Seção Histórico -->
+    <div id="historico-box" class="card">
+        <h2>Histórico de Pausas Anteriores</h2>
+        <select id="select-data-historico" onchange="carregarHistoricoDia()">
+            <option value="" disabled selected>Selecione uma data...</option>
+        </select>
+        <table id="tabela-historico">
+            <thead>
+                <tr>
+                    <th>Saída</th>
+                    <th>Retorno</th>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Observações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
-  </section>
 
-  <!-- CTA Contato -->
-  <section id="contato" class="py-16 md:py-20 bg-purple-950/40">
-    <div class="mx-auto max-w-7xl px-6 text-center">
-      <h2 class="text-3xl md:text-4xl font-extrabold">Pronto para começar?</h2>
-      <p class="mt-3 text-white/80">Fale com a nossa equipe e ative seu acesso agora mesmo.</p>
-      <div class="mt-6 flex flex-wrap gap-4 justify-center">
-        <a href="https://wa.me/557193406979" class="inline-flex items-center gap-2 rounded-2xl bg-green-500 px-6 py-3 font-semibold hover:bg-green-600 transition shadow-lg">📲 WhatsApp: (71) 9340-6979</a>
-        <a href="#plano" class="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-6 py-3 font-semibold hover:bg-white/20 transition">Ver detalhes do plano</a>
-      </div>
-    </div>
-  </section>
+    <script>
+        // ==========================================
+        // CRIPTOGRAFIA FORTE (AES - CryptoJS)
+        // ==========================================
+        const CHAVE_SECRETA = "NexTelecom_SenhaForte_2026!";
 
-  <!-- Footer -->
-  <footer class="border-t border-white/10">
-    <div class="mx-auto max-w-7xl px-6 py-8 text-center text-white/60 text-sm">
-      © <span id="year"></span> NexaPrime – Todos os direitos reservados.
-    </div>
-  </footer>
+        function criptografar(dado) {
+            const textoString = JSON.stringify(dado);
+            return CryptoJS.AES.encrypt(textoString, CHAVE_SECRETA).toString();
+        }
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+        function descriptografar(dadoCriptografado) {
+            try {
+                if (!dadoCriptografado) return {};
+                const bytes = CryptoJS.AES.decrypt(dadoCriptografado, CHAVE_SECRETA);
+                const textoDescriptografado = bytes.toString(CryptoJS.enc.Utf8);
+                return JSON.parse(textoDescriptografado);
+            } catch (e) {
+                console.error("Erro ao descriptografar ou banco vazio.");
+                return {};
+            }
+        }
+        // ==========================================
+
+        let bancoDeDados = descriptografar(localStorage.getItem('banco_pausas_nex'));
+        let hoje = new Date().toLocaleDateString('pt-BR');
+        
+        if (!bancoDeDados[hoje]) {
+            bancoDeDados[hoje] = [];
+        }
+
+        const form = document.getElementById('form-pausa');
+        const tabelaHoje = document.querySelector('#tabela-pausas tbody');
+        const alertBox = document.getElementById('alert-box');
+        let alertaTocando = false;
+
+        document.getElementById('titulo-data').innerText = `Agendar Saída - ${hoje} (Pausa de 20 min)`;
+
+        function salvarDados() {
+            localStorage.setItem('banco_pausas_nex', criptografar(bancoDeDados));
+        }
+
+        // Soma 20 minutos a um horário "HH:MM"
+        function calcularRetorno(horarioSaida) {
+            const [horas, minutos] = horarioSaida.split(':').map(Number);
+            const dataTemp = new Date();
+            dataTemp.setHours(horas, minutos + 20, 0, 0);
+            
+            const hRetorno = String(dataTemp.getHours()).padStart(2, '0');
+            const mRetorno = String(dataTemp.getMinutes()).padStart(2, '0');
+            return `${hRetorno}:${mRetorno}`;
+        }
+
+        // Alerta sonoro de Bip
+        function tocarAlertaSonoro() {
+            if (alertaTocando) return; 
+            alertaTocando = true;
+            try {
+                const contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+                const oscilador = contextoAudio.createOscillator();
+                const ganho = contextoAudio.createGain();
+                
+                oscilador.type = 'square';
+                oscilador.frequency.setValueAtTime(440, contextoAudio.currentTime);
+                ganho.gain.setValueAtTime(0.1, contextoAudio.currentTime);
+                
+                oscilador.connect(ganho);
+                ganho.connect(contextoAudio.destination);
+                
+                oscilador.start();
+                oscilador.stop(contextoAudio.currentTime + 0.3);
+
+                setTimeout(() => alertaTocando = false, 60000); 
+            } catch (e) {
+                console.log("Áudio bloqueado pelo navegador até o usuário interagir.");
+            }
+        }
+
+        // Calcula o Status em Tempo Real da Pausa
+        function obterStatusPausa(saida, retorno) {
+            const agora = new Date();
+            const minAtual = (agora.getHours() * 60) + agora.getMinutes();
+            
+            const [hS, mS] = saida.split(':').map(Number);
+            const [hR, mR] = retorno.split(':').map(Number);
+            const minSaida = (hS * 60) + mS;
+            const minRetorno = (hR * 60) + mR;
+
+            if (minAtual < minSaida) {
+                return `<span class="status-badge status-aguardando">Aguardando</span>`;
+            } else if (minAtual >= minSaida && minAtual <= minRetorno) {
+                const restantes = minRetorno - minAtual;
+                return `<span class="status-badge status-em-pausa">Em Pausa (${restantes} min)</span>`;
+            } else if (minAtual > minRetorno && minAtual <= (minRetorno + 120)) { // Até 2h após é tratado como atraso se não arquivado
+                const atraso = minAtual - minRetorno;
+                return `<span class="status-badge status-atrasado">Atrasado (+${atraso}m)</span>`;
+            } else {
+                return `<span class="status-badge status-concluido">Concluído</span>`;
+            }
+        }
+
+        function renderizarTabelaHoje() {
+            tabelaHoje.innerHTML = '';
+            bancoDeDados[hoje].sort((a, b) => a.horarioSaida.localeCompare(b.horarioSaida));
+
+            bancoDeDados[hoje].forEach((pausa, index) => {
+                const statusHtml = obterStatusPausa(pausa.horarioSaida, pausa.horarioRetorno);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${pausa.horarioSaida}</strong></td>
+                    <td style="color: var(--btn-success); font-weight: bold;">${pausa.horarioRetorno}</td>
+                    <td>${pausa.nome}</td>
+                    <td>${pausa.tipo}</td>
+                    <td>
+                        <span>${pausa.observacao || '—'}</span>
+                    </td>
+                    <td>${statusHtml}</td>
+                    <td>
+                        <button class="btn-obs" onclick="editarObservacao(${index})" title="Editar ou adicionar motivo">📝 Obs</button>
+                        <button class="btn-remover" onclick="removerPausa(${index})">Cancelar</button>
+                    </td>
+                `;
+                tabelaHoje.appendChild(tr);
+            });
+            salvarDados();
+            atualizarSelectHistorico();
+        }
+
+        // Validação no Envio do Formulário
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nome').value.trim();
+            const tipo = document.getElementById('tipo').value;
+            const horarioSaida = document.getElementById('horario').value;
+            const observacao = document.getElementById('observação').value.trim();
+
+            const horarioRetorno = calcularRetorno(horarioSaida);
+
+            // =========================================================
+            // REGRA NEX TELECOM: Café da Manhã retorno máximo 10:00
+            // =========================================================
+            if (tipo.includes("Café da Manhã")) {
+                const [hRet, mRet] = horarioRetorno.split(':').map(Number);
+                const minRetornoTotal = hRet * 60 + mRet;
+                const minLimite10h = 10 * 60; // 10h00 em minutos (600)
+
+                if (minRetornoTotal > minLimite10h) {
+                    alert("⛔ PERMISSÃO NEGADA - NEX TELECOM ⛔\n\nO retorno máximo permitido do Café da Manhã é 10h00!\nComo a pausa é de 20 minutos, o último horário de saída autorizado é 09:40.");
+                    return;
+                }
+            }
+
+            bancoDeDados[hoje].push({
+                nome,
+                tipo: tipo.split(' (')[0], // Limpa o texto da opção
+                horarioSaida,
+                horarioRetorno,
+                observacao
+            });
+
+            form.reset();
+            renderizarTabelaHoje();
+        });
+
+        // Adicionar / Editar Motivo na linha agendada
+        window.editarObservacao = function(index) {
+            const obsAtual = bancoDeDados[hoje][index].observacao || "";
+            const novaObs = prompt("Motivo / Observação (atraso na saída ou retorno):", obsAtual);
+            
+            if (novaObs !== null) {
+                bancoDeDados[hoje][index].observacao = novaObs.trim();
+                renderizarTabelaHoje();
+            }
+        };
+
+        window.removerPausa = function(index) {
+            if(confirm("Tem certeza que deseja cancelar esta pausa?")) {
+                bancoDeDados[hoje].splice(index, 1);
+                renderizarTabelaHoje();
+            }
+        };
+
+        // Sistema de Alertas no Topo
+        function verificarAlertas() {
+            const agora = new Date();
+            const minAtual = (agora.getHours() * 60) + agora.getMinutes();
+            let emAlerta = false;
+            let mensagem = "";
+
+            bancoDeDados[hoje].forEach(pausa => {
+                const [hSaida, mSaida] = pausa.horarioSaida.split(':').map(Number);
+                const [hRet, mRet] = pausa.horarioRetorno.split(':').map(Number);
+                const minSaida = (hSaida * 60) + mSaida;
+                const minRetorno = (hRet * 60) + mRet;
+
+                // Alerta de Saída Próxima (faltam 5 min ou é agora)
+                if (minSaida - minAtual >= 0 && minSaida - minAtual <= 5) {
+                    emAlerta = true;
+                    mensagem += `☕ <strong>${pausa.nome}</strong> está na hora de sair para o ${pausa.tipo} (${pausa.horarioSaida}).<br>`;
+                }
+                // Alerta de Atraso no Retorno
+                if (minAtual > minRetorno && minAtual <= minRetorno + 10) {
+                    emAlerta = true;
+                    mensagem += `⚠️ <strong>${pausa.nome}</strong> ultrapassou o horário de retorno das ${pausa.horarioRetorno}!<br>`;
+                }
+            });
+
+            if (emAlerta) {
+                alertBox.innerHTML = mensagem;
+                alertBox.style.display = 'block';
+                tocarAlertaSonoro();
+            } else {
+                alertBox.style.display = 'none';
+                alertaTocando = false;
+            }
+
+            // Atualiza os status dos cards em tempo real a cada checagem
+            renderizarTabelaHoje();
+        }
+
+        // --- FUNCIONALIDADES EXTRAS ---
+
+        function toggleTema() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('temaEscuro_nex', isDark);
+        }
+        if (localStorage.getItem('temaEscuro_nex') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        function toggleHistorico() {
+            const histBox = document.getElementById('historico-box');
+            const hojeBox = document.getElementById('hoje-box');
+            if (histBox.style.display === 'none' || histBox.style.display === '') {
+                histBox.style.display = 'block';
+                hojeBox.style.display = 'none';
+            } else {
+                histBox.style.display = 'none';
+                hojeBox.style.display = 'block';
+            }
+        }
+
+        function atualizarSelectHistorico() {
+            const select = document.getElementById('select-data-historico');
+            select.innerHTML = '<option value="" disabled selected>Selecione uma data...</option>';
+            
+            Object.keys(bancoDeDados).forEach(data => {
+                if (data !== hoje && bancoDeDados[data].length > 0) {
+                    const option = document.createElement('option');
+                    option.value = data;
+                    option.innerText = data;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        window.carregarHistoricoDia = function() {
+            const dataSelecionada = document.getElementById('select-data-historico').value;
+            const tbHist = document.querySelector('#tabela-historico tbody');
+            tbHist.innerHTML = '';
+
+            if(bancoDeDados[dataSelecionada]) {
+                bancoDeDados[dataSelecionada].forEach(pausa => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${pausa.horarioSaida}</strong></td>
+                        <td><strong>${pausa.horarioRetorno}</strong></td>
+                        <td>${pausa.nome}</td>
+                        <td>${pausa.tipo}</td>
+                        <td>${pausa.observacao || '—'}</td>
+                    `;
+                    tbHist.appendChild(tr);
+                });
+            }
+        };
+
+        // Inicialização
+        renderizarTabelaHoje();
+        setInterval(verificarAlertas, 30000); // Atualiza os alarmes e os badges de status a cada 30s
+        verificarAlertas(); 
+
+    </script>
 </body>
 </html>
