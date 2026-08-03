@@ -187,7 +187,7 @@
                             </select>
                         </div>
 
-                        <!-- LISTA DINÂMICA (Só aparece os horários certos da pausa escolhida) -->
+                        <!-- LISTA DINÂMICA -->
                         <div class="form-group">
                             <label>Horário de Saída</label>
                             <select id="horario" class="form-control" required>
@@ -294,15 +294,12 @@
         // ==========================================
         // ESTRUTURA DO BANCO DE DADOS
         // ==========================================
-        // Formato Novo: bancoDeDados[data] = { pausas: [], logs: [] }
         let bancoDeDados = descriptografar(localStorage.getItem('banco_pausas_nex_pro')) || {};
         let hoje = new Date().toLocaleDateString('pt-BR');
         
-        // Inicializa ou migra a data de hoje
         if (!bancoDeDados[hoje]) {
             bancoDeDados[hoje] = { pausas: [], logs: [] };
         } else if (Array.isArray(bancoDeDados[hoje])) {
-            // Migração caso tenha dados antigos no formato array
             bancoDeDados[hoje] = { pausas: bancoDeDados[hoje], logs: [] };
         }
 
@@ -336,14 +333,11 @@
             
             let horarios = [];
 
-            // Regras de Horários predefinidos a cada 20 min
             if (tipo.includes("Café da Manhã")) {
                 horarios = ["08:30", "08:50", "09:10", "09:30", "09:40"]; 
             } else if (tipo === "Almoço") {
-                // Almoço das 11:00 as 14:00 (Exemplo corporativo)
                 horarios = ["11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00"];
             } else if (tipo === "Lanche da Tarde") {
-                // Lanche das 15:00 as 18:00
                 horarios = ["15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00"];
             }
 
@@ -366,7 +360,6 @@
         // RENDERIZAÇÃO E STATUS DO DASHBOARD
         // ==========================================
         function obterStatusEVisual(pausa) {
-            // Se o atendente já registrou a volta manualmente
             if (pausa.horarioRetornoReal) {
                 return { 
                     html: `<span class="badge bg-done">✔️ Concluído</span>`, 
@@ -374,7 +367,6 @@
                 };
             }
 
-            // Se não voltou, calcula baseado no tempo atual
             const agora = new Date();
             const minAtual = (agora.getHours() * 60) + agora.getMinutes();
             const [hS, mS] = pausa.horarioSaida.split(':').map(Number);
@@ -397,7 +389,6 @@
             const tb = document.querySelector('#tabela-pausas tbody');
             tb.innerHTML = '';
             
-            // Ordena pela saída
             bancoDeDados[hoje].pausas.sort((a, b) => a.horarioSaida.localeCompare(b.horarioSaida));
 
             bancoDeDados[hoje].pausas.forEach((pausa, index) => {
@@ -405,7 +396,6 @@
                 const retornoExibicao = pausa.horarioRetornoReal ? `<span style="color:var(--status-done); font-weight:bold">${pausa.horarioRetornoReal}</span>` : '—';
                 const obsExibicao = pausa.observacao ? `<span style="font-style:italic; font-size:0.85em; color:var(--text-muted)">${pausa.observacao}</span>` : '—';
 
-                // Botões Dinâmicos (Ativos se a pausa não foi concluída)
                 let botoesHtml = '';
                 if (statusInfo.acoesAtivas) {
                     botoesHtml = `
@@ -448,12 +438,12 @@
             const horarioRetornoPrevisto = calcularRetornoPrevisto(horarioSaida);
 
             bancoDeDados[hoje].pausas.push({
-                id: Date.now(), // ID único para rastreio
+                id: Date.now(), 
                 nome,
                 tipo: tipoLimpo,
                 horarioSaida,
                 horarioRetornoPrevisto,
-                horarioRetornoReal: null, // Nulo até o atendente clicar em "Voltar"
+                horarioRetornoReal: null,
                 observacao
             });
 
@@ -465,7 +455,6 @@
             renderizarTabelaHoje();
         });
 
-        // FUNÇÃO DE RETORNO (Obrigatório clicar para concluir)
         window.registrarCheckin = function(index) {
             const pausa = bancoDeDados[hoje].pausas[index];
             const agora = new Date();
@@ -529,7 +518,7 @@
             let mensagem = "<strong>Notificações do Sistema:</strong><br>";
 
             bancoDeDados[hoje].pausas.forEach(pausa => {
-                if (pausa.horarioRetornoReal) return; // Ignora se já concluiu
+                if (pausa.horarioRetornoReal) return; 
 
                 const [hSaida, mSaida] = pausa.horarioSaida.split(':').map(Number);
                 const [hRet, mRet] = pausa.horarioRetornoPrevisto.split(':').map(Number);
@@ -606,7 +595,6 @@
             if(bancoDeDados[dataSelecionada]) {
                 const dados = bancoDeDados[dataSelecionada];
                 
-                // Renderiza Tabela de Pausas
                 if(dados.pausas.length === 0) {
                     tbHist.innerHTML = '<tr><td colspan="6" class="text-muted">Nenhuma pausa registrada neste dia.</td></tr>';
                 } else {
@@ -625,11 +613,9 @@
                     });
                 }
 
-                // Renderiza Log de Auditoria
                 if(dados.logs.length === 0) {
                     ulLogs.innerHTML = '<li class="audit-item text-muted">Sem logs de sistema para este dia.</li>';
                 } else {
-                    // Inverte para os mais recentes ficarem no topo
                     [...dados.logs].reverse().forEach(log => {
                         const li = document.createElement('li');
                         li.className = 'audit-item';
@@ -643,8 +629,35 @@
         // Inicialização
         renderizarTabelaHoje();
         setInterval(verificarAlertas, 30000); 
-        setTimeout(verificarAlertas, 1000); // Roda 1 seg após abrir
+        setTimeout(verificarAlertas, 1000); 
+    </script>
+    
+    <!-- ========================================== -->
+    <!-- SISTEMA DE PROTEÇÃO (BLOQUEIO DE DEVTOOLS) -->
+    <!-- ========================================== -->
+    <script>
+        // Bloqueia o botão direito do mouse
+        document.addEventListener('contextmenu', event => event.preventDefault());
 
+        // Bloqueia F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+        document.onkeydown = function(e) {
+            // F12
+            if (e.keyCode == 123) {
+                return false;
+            }
+            // Ctrl+Shift+I (Inspecionar)
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+                return false;
+            }
+            // Ctrl+Shift+J (Console)
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+                return false;
+            }
+            // Ctrl+U (Ver código-fonte)
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+                return false;
+            }
+        }
     </script>
 </body>
 </html>
