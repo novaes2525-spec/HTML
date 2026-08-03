@@ -176,10 +176,12 @@
                     <option value="Lanche da Tarde">Lanche da Tarde</option>
                     <option value="Almoço">Almoço</option>
                 </select>
-                <!-- SELECT PREDEFINIDO GERADO A CADA 20 MINUTOS -->
+                
+                <!-- AQUI ESTÁ A LISTA PREDEFINIDA DE HORÁRIOS (SUBSTITUI O RELÓGIO LIVRE) -->
                 <select id="horario" required title="Horário de Saída">
-                    <option value="" disabled selected>Horário...</option>
+                    <option value="" disabled selected>Selecione o Horário...</option>
                 </select>
+                
                 <input type="text" id="observação" placeholder="Obs (motivo atraso/adiantamento)" style="max-width: 220px;">
                 <button type="submit">Marcar (+20 min)</button>
             </form>
@@ -242,7 +244,6 @@
                 const textoDescriptografado = bytes.toString(CryptoJS.enc.Utf8);
                 return JSON.parse(textoDescriptografado);
             } catch (e) {
-                console.error("Erro ao descriptografar ou banco vazio.");
                 return {};
             }
         }
@@ -265,6 +266,8 @@
         // Geração Automática de Horários Pré-definidos a partir das 08:30 (Intervalos de 20 min)
         function popularHorariosPredefinidos() {
             const selectHorario = document.getElementById('horario');
+            selectHorario.innerHTML = '<option value="" disabled selected>Selecione o Horário...</option>';
+            
             let hora = 8;
             let minuto = 30; // Começa as 08:30
 
@@ -283,7 +286,7 @@
                 
                 // Ajusta a hora caso os minutos passem de 59
                 if (minuto >= 60) {
-                    minuto -= 60; // Desconta 60 minutos para encontrar o restante
+                    minuto -= 60; // Desconta 60 minutos
                     hora++;
                 }
             }
@@ -344,7 +347,7 @@
             } else if (minAtual >= minSaida && minAtual <= minRetorno) {
                 const restantes = minRetorno - minAtual;
                 return `<span class="status-badge status-em-pausa">Em Pausa (${restantes} min)</span>`;
-            } else if (minAtual > minRetorno && minAtual <= (minRetorno + 120)) { // Até 2h após é tratado como atraso se não arquivado
+            } else if (minAtual > minRetorno && minAtual <= (minRetorno + 120)) { 
                 const atraso = minAtual - minRetorno;
                 return `<span class="status-badge status-atrasado">Atrasado (+${atraso}m)</span>`;
             } else {
