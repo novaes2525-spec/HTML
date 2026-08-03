@@ -3,461 +3,546 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEX TELECOM - Controle de Pausas</title>
-    <!-- Biblioteca CryptoJS para Criptografia Forte -->
+    <title>NEX TELECOM | Controle de Operações</title>
+    <!-- Biblioteca CryptoJS para Criptografia -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
+        /* === VARIÁVEIS DE TEMA CORPORATIVO === */
         :root {
-            /* TEMA CLARO - NEX TELECOM */
-            --bg-color: #f4f7f6;
-            --text-color: #333;
-            --card-bg: #fff;
-            --border-color: #ddd;
-            --primary: #002D62; /* Azul Escuro */
-            --btn-success: #FF6600; /* Laranja */
-            --btn-success-hover: #CC5200;
-            --btn-historico: #002D62;
-            --btn-historico-hover: #001A3D;
+            --bg-color: #f4f7f8;
+            --surface-color: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border-color: #e0e6ed;
+            
+            --nex-blue: #002D62;
+            --nex-blue-hover: #001A3D;
+            --nex-orange: #FF6600;
+            --nex-orange-hover: #CC5200;
+            
+            --status-wait: #3498db;
+            --status-active: #f39c12;
+            --status-late: #e74c3c;
+            --status-done: #27ae60;
         }
 
         body.dark-mode {
-            /* TEMA ESCURO - NEX TELECOM */
             --bg-color: #0b1320;
-            --text-color: #e0e0e0;
-            --card-bg: #15243b;
+            --surface-color: #15243b;
+            --text-main: #ecf0f1;
+            --text-muted: #bdc3c7;
             --border-color: #1e3354;
-            --primary: #FF6600;
-            --btn-historico: #FF6600;
-            --btn-historico-hover: #CC5200;
+            --nex-blue: #FF6600; /* Destaque laranja no escuro */
+            --nex-blue-hover: #CC5200;
+            --nex-orange: #004080;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
-            color: var(--text-color);
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 20px;
-            transition: background-color 0.3s, color 0.3s;
+            color: var(--text-main);
+            transition: 0.3s;
+            padding-bottom: 40px;
         }
 
-        .header-top {
+        /* === NAVBAR === */
+        .navbar {
+            background-color: var(--nex-blue);
+            color: white;
+            padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        h1, h2 { text-align: center; color: var(--primary); }
-        
-        .card {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
-        }
+        .navbar h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 1px; }
+        .navbar-actions { display: flex; gap: 15px; }
 
-        #alert-box {
-            background-color: #ffeb3b;
-            color: #d32f2f;
-            padding: 15px;
-            border-radius: 5px;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 20px;
-            border: 2px solid #fbc02d;
-            display: none;
-            animation: piscar 1.5s infinite;
-        }
-
-        @keyframes piscar {
-            0% { opacity: 1; }
-            50% { opacity: 0.7; }
-            100% { opacity: 1; }
-        }
-
-        form {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-        }
-
-        input, select, button {
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-size: 15px;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-        }
-
-        input[type="text"] { flex: 1; min-width: 150px; }
-
-        button {
-            background-color: var(--btn-success);
-            color: white;
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
             border: none;
+            font-weight: 600;
             cursor: pointer;
-            font-weight: bold;
-            transition: 0.3s;
+            transition: 0.2s;
+            font-size: 0.9rem;
         }
+        .btn-outline { background: transparent; border: 1px solid white; color: white; }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .btn-primary { background-color: var(--nex-orange); color: white; }
+        .btn-primary:hover { background-color: var(--nex-orange-hover); }
 
-        button:hover { background-color: var(--btn-success-hover); }
-        
-        .btn-tema { background-color: #555; color: white; border: none; }
-        .btn-tema:hover { background-color: #333; }
-        
-        .btn-historico { background-color: var(--btn-historico); color: white; border: none; }
-        .btn-historico:hover { background-color: var(--btn-historico-hover); }
+        /* === LAYOUT PRINCIPAL === */
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        @media(min-width: 992px) { .dashboard-grid { grid-template-columns: 300px 1fr; } }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-            vertical-align: middle;
-        }
-
-        th { background-color: var(--primary); color: white; }
-        body.dark-mode th { color: #fff; background-color: #FF6600; }
-
-        .btn-remover { background-color: #e74c3c; padding: 5px 8px; font-size: 12px; color: white; border: none; border-radius: 4px; }
-        .btn-remover:hover { background-color: #c0392b; }
-
-        .btn-obs { background-color: #3498db; padding: 5px 8px; font-size: 12px; color: white; border: none; border-radius: 4px; }
-        .btn-obs:hover { background-color: #2980b9; }
-
-        .status-badge {
-            padding: 4px 8px;
+        .card {
+            background-color: var(--surface-color);
             border-radius: 12px;
-            font-weight: bold;
-            font-size: 12px;
-            display: inline-block;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border-color);
         }
-        .status-aguardando { background-color: #3498db; color: #fff; }
-        .status-em-pausa { background-color: #f39c12; color: #fff; }
-        .status-atrasado { background-color: #e74c3c; color: #fff; animation: piscar 1s infinite; }
-        .status-concluido { background-color: #27ae60; color: #fff; }
 
-        .obs-texto { font-style: italic; color: #888; font-size: 12px; display: block; margin-top: 3px; }
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--nex-blue);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        body.dark-mode .card-title { color: #fff; border-color: var(--nex-orange); }
 
-        #historico-box { display: none; }
+        /* === FORMULÁRIO === */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+        .form-control {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-color);
+            border-radius: 6px; background-color: var(--bg-color); color: var(--text-main);
+            font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        .form-control:focus { border-color: var(--nex-orange); box-shadow: 0 0 0 3px rgba(255,102,0,0.1); }
+        
+        .btn-block { width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; }
+
+        /* === TABELAS === */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        th { background-color: rgba(0, 45, 98, 0.05); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; }
+        body.dark-mode th { background-color: rgba(255, 102, 0, 0.1); }
+        
+        tr:hover { background-color: rgba(0,0,0,0.02); }
+        body.dark-mode tr:hover { background-color: rgba(255,255,255,0.02); }
+
+        .time-highlight { font-weight: bold; font-size: 1rem; color: var(--text-main); }
+        .return-time { color: var(--nex-orange); font-weight: bold; }
+
+        /* === BADGES & ACTIONS === */
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: inline-block; }
+        .bg-wait { background-color: rgba(52, 152, 219, 0.15); color: var(--status-wait); }
+        .bg-active { background-color: rgba(243, 156, 18, 0.15); color: var(--status-active); }
+        .bg-late { background-color: rgba(231, 76, 60, 0.15); color: var(--status-late); animation: pulse 1.5s infinite; }
+        .bg-done { background-color: rgba(39, 174, 96, 0.15); color: var(--status-done); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .action-group { display: flex; gap: 8px; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 4px; border: none; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
+        .btn-return { background-color: var(--status-done); } .btn-return:hover { background-color: #219653; }
+        .btn-obs { background-color: var(--status-wait); } .btn-obs:hover { background-color: #2980b9; }
+        .btn-del { background-color: var(--status-late); } .btn-del:hover { background-color: #c0392b; }
+        .btn-disabled { background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
+
+        /* === ALERTAS === */
+        #alert-box {
+            background-color: rgba(231, 76, 60, 0.1); border-left: 4px solid var(--status-late);
+            color: var(--status-late); padding: 15px 20px; border-radius: 4px;
+            margin-bottom: 20px; display: none; font-weight: 500;
+        }
+
+        /* === HISTÓRICO / AUDITORIA === */
+        #view-historico { display: none; }
+        .audit-log-list { list-style: none; max-height: 400px; overflow-y: auto; padding-right: 10px; }
+        .audit-item { padding: 10px 0; border-bottom: 1px dashed var(--border-color); font-size: 0.85rem; }
+        .audit-time { font-weight: bold; color: var(--nex-orange); margin-right: 10px; }
     </style>
 </head>
 <body>
 
-    <div class="header-top">
-        <button class="btn-tema" onclick="toggleTema()">🌙 Alternar Tema</button>
-        <button class="btn-historico" onclick="toggleHistorico()">📅 Ver Histórico</button>
-    </div>
+    <header class="navbar">
+        <h1>NEX TELECOM <span style="font-size: 0.9rem; font-weight: normal; opacity: 0.8;">| Controle de Pausas</span></h1>
+        <div class="navbar-actions">
+            <button class="btn btn-outline" onclick="toggleTema()">🌓 Tema</button>
+            <button class="btn btn-outline" id="btn-toggle-view" onclick="toggleView()">📅 Auditoria & Histórico</button>
+        </div>
+    </header>
 
-    <h1>☕ NEX TELECOM - Quadro de Pausas</h1>
-    
-    <div id="alert-box"></div>
+    <div class="container">
+        <div id="alert-box"></div>
 
-    <!-- Seção Principal (Hoje) -->
-    <div id="hoje-box">
-        <div class="card">
-            <h2 id="titulo-data">Agendar Saída (Pausa de 20 min)</h2>
-            <form id="form-pausa">
-                <input type="text" id="nome" placeholder="Seu Nome" required>
-                <select id="tipo" required>
-                    <option value="" disabled selected>Tipo de Pausa...</option>
-                    <option value="Café da Manhã">Café da Manhã (Até 10:00)</option>
-                    <option value="Lanche da Tarde">Lanche da Tarde</option>
-                    <option value="Almoço">Almoço</option>
-                </select>
-                
-                <!-- AQUI ESTÁ A LISTA PREDEFINIDA DE HORÁRIOS (SUBSTITUI O RELÓGIO LIVRE) -->
-                <select id="horario" required title="Horário de Saída">
-                    <option value="" disabled selected>Selecione o Horário...</option>
-                </select>
-                
-                <input type="text" id="observação" placeholder="Obs (motivo atraso/adiantamento)" style="max-width: 220px;">
-                <button type="submit">Marcar (+20 min)</button>
-            </form>
+        <!-- DASHBOARD HOJE -->
+        <div id="view-dashboard" class="dashboard-grid">
+            
+            <!-- COLUNA ESQUERDA: FORMULÁRIO -->
+            <section>
+                <div class="card">
+                    <h2 class="card-title">Nova Pausa (20 min)</h2>
+                    <form id="form-pausa">
+                        <div class="form-group">
+                            <label>Nome do Colaborador</label>
+                            <input type="text" id="nome" class="form-control" placeholder="Digite o nome..." required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tipo de Pausa</label>
+                            <select id="tipo" class="form-control" required onchange="atualizarHorariosDisponiveis()">
+                                <option value="" disabled selected>Selecione o tipo...</option>
+                                <option value="Café da Manhã">Café da Manhã (Retorno máx 10h)</option>
+                                <option value="Almoço">Almoço</option>
+                                <option value="Lanche da Tarde">Lanche da Tarde</option>
+                            </select>
+                        </div>
+
+                        <!-- LISTA DINÂMICA (Só aparece os horários certos da pausa escolhida) -->
+                        <div class="form-group">
+                            <label>Horário de Saída</label>
+                            <select id="horario" class="form-control" required>
+                                <option value="" disabled selected>Escolha o tipo primeiro...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Observação (Opcional)</label>
+                            <input type="text" id="observacao" class="form-control" placeholder="Motivo de atraso/antecipação...">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Agendar Pausa</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- COLUNA DIREITA: TABELA ATIVA -->
+            <section>
+                <div class="card">
+                    <h2 class="card-title" id="titulo-data-hoje">Painel de Operações - Hoje</h2>
+                    <div class="table-responsive">
+                        <table id="tabela-pausas">
+                            <thead>
+                                <tr>
+                                    <th>Saída</th>
+                                    <th>Previsto</th>
+                                    <th>Retorno</th>
+                                    <th>Colaborador</th>
+                                    <th>Pausa</th>
+                                    <th>Status</th>
+                                    <th>Ações Corporativas</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </div>
 
-        <div class="card">
-            <h2>Programação de Hoje</h2>
-            <table id="tabela-pausas">
-                <thead>
-                    <tr>
-                        <th>Saída</th>
-                        <th>Retorno</th>
-                        <th>Nome</th>
-                        <th>Tipo</th>
-                        <th>Observações</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-    </div>
+        <!-- TELA DE HISTÓRICO E AUDITORIA -->
+        <div id="view-historico">
+            <div class="card" style="margin-bottom: 20px;">
+                <h2 class="card-title">Consultar Histórico de Operações</h2>
+                <div class="form-group" style="max-width: 300px;">
+                    <label>Selecione a Data:</label>
+                    <select id="select-data-historico" class="form-control" onchange="carregarHistoricoDia()">
+                        <option value="" disabled selected>Carregando datas...</option>
+                    </select>
+                </div>
+            </div>
 
-    <!-- Seção Histórico -->
-    <div id="historico-box" class="card">
-        <h2>Histórico de Pausas Anteriores</h2>
-        <select id="select-data-historico" onchange="carregarHistoricoDia()">
-            <option value="" disabled selected>Selecione uma data...</option>
-        </select>
-        <table id="tabela-historico">
-            <thead>
-                <tr>
-                    <th>Saída</th>
-                    <th>Retorno</th>
-                    <th>Nome</th>
-                    <th>Tipo</th>
-                    <th>Observações</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+            <div class="dashboard-grid">
+                <!-- Tabela de Pausas da Data -->
+                <div class="card">
+                    <h2 class="card-title">Pausas Registradas</h2>
+                    <div class="table-responsive">
+                        <table id="tabela-historico">
+                            <thead>
+                                <tr>
+                                    <th>Saída</th>
+                                    <th>Retorno Real</th>
+                                    <th>Nome</th>
+                                    <th>Tipo</th>
+                                    <th>Obs Final</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Log de Auditoria -->
+                <div class="card">
+                    <h2 class="card-title">Log de Auditoria (Rastreio)</h2>
+                    <ul class="audit-log-list" id="lista-auditoria">
+                        <li class="audit-item text-muted">Selecione uma data para ver as atividades.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
         // ==========================================
-        // CRIPTOGRAFIA FORTE (AES - CryptoJS)
+        // CONFIGURAÇÕES GERAIS E CRIPTOGRAFIA
         // ==========================================
-        const CHAVE_SECRETA = "NexTelecom_SenhaForte_2026!";
+        const CHAVE_SECRETA = "NexTelecom_CorpKey_2026";
 
         function criptografar(dado) {
-            const textoString = JSON.stringify(dado);
-            return CryptoJS.AES.encrypt(textoString, CHAVE_SECRETA).toString();
+            return CryptoJS.AES.encrypt(JSON.stringify(dado), CHAVE_SECRETA).toString();
         }
-
         function descriptografar(dadoCriptografado) {
             try {
-                if (!dadoCriptografado) return {};
+                if (!dadoCriptografado) return null;
                 const bytes = CryptoJS.AES.decrypt(dadoCriptografado, CHAVE_SECRETA);
-                const textoDescriptografado = bytes.toString(CryptoJS.enc.Utf8);
-                return JSON.parse(textoDescriptografado);
-            } catch (e) {
-                return {};
-            }
+                return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+            } catch (e) { return null; }
         }
-        // ==========================================
 
-        let bancoDeDados = descriptografar(localStorage.getItem('banco_pausas_nex'));
+        // ==========================================
+        // ESTRUTURA DO BANCO DE DADOS
+        // ==========================================
+        // Formato Novo: bancoDeDados[data] = { pausas: [], logs: [] }
+        let bancoDeDados = descriptografar(localStorage.getItem('banco_pausas_nex_pro')) || {};
         let hoje = new Date().toLocaleDateString('pt-BR');
         
+        // Inicializa ou migra a data de hoje
         if (!bancoDeDados[hoje]) {
-            bancoDeDados[hoje] = [];
+            bancoDeDados[hoje] = { pausas: [], logs: [] };
+        } else if (Array.isArray(bancoDeDados[hoje])) {
+            // Migração caso tenha dados antigos no formato array
+            bancoDeDados[hoje] = { pausas: bancoDeDados[hoje], logs: [] };
         }
 
         const form = document.getElementById('form-pausa');
-        const tabelaHoje = document.querySelector('#tabela-pausas tbody');
         const alertBox = document.getElementById('alert-box');
         let alertaTocando = false;
 
-        document.getElementById('titulo-data').innerText = `Agendar Saída - ${hoje} (Pausa de 20 min)`;
+        document.getElementById('titulo-data-hoje').innerText = `Painel de Operações - ${hoje}`;
 
-        // Geração Automática de Horários Pré-definidos a partir das 08:30 (Intervalos de 20 min)
-        function popularHorariosPredefinidos() {
+        function salvarDados() {
+            localStorage.setItem('banco_pausas_nex_pro', criptografar(bancoDeDados));
+        }
+
+        // ==========================================
+        // LÓGICA DE AUDITORIA (LOGS)
+        // ==========================================
+        function registrarLog(mensagem) {
+            const agora = new Date();
+            const horaStr = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}:${String(agora.getSeconds()).padStart(2, '0')}`;
+            bancoDeDados[hoje].logs.push({ hora: horaStr, msg: mensagem });
+            salvarDados();
+        }
+
+        // ==========================================
+        // LÓGICA DE HORÁRIOS INTELIGENTES
+        // ==========================================
+        function atualizarHorariosDisponiveis() {
+            const tipo = document.getElementById('tipo').value;
             const selectHorario = document.getElementById('horario');
             selectHorario.innerHTML = '<option value="" disabled selected>Selecione o Horário...</option>';
             
-            let hora = 8;
-            let minuto = 30; // Começa as 08:30
+            let horarios = [];
 
-            while (hora < 20) { // Gera horários até pouco antes das 20:00
-                let horaFormatada = String(hora).padStart(2, '0');
-                let minutoFormatado = String(minuto).padStart(2, '0');
-                
-                let option = document.createElement('option');
-                option.value = `${horaFormatada}:${minutoFormatado}`;
-                option.textContent = `${horaFormatada}:${minutoFormatado}`;
-                
-                selectHorario.appendChild(option);
-
-                // Incrementa 20 minutos
-                minuto += 20;
-                
-                // Ajusta a hora caso os minutos passem de 59
-                if (minuto >= 60) {
-                    minuto -= 60; // Desconta 60 minutos
-                    hora++;
-                }
+            // Regras de Horários predefinidos a cada 20 min
+            if (tipo.includes("Café da Manhã")) {
+                horarios = ["08:30", "08:50", "09:10", "09:30", "09:40"]; 
+            } else if (tipo === "Almoço") {
+                // Almoço das 11:00 as 14:00 (Exemplo corporativo)
+                horarios = ["11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00"];
+            } else if (tipo === "Lanche da Tarde") {
+                // Lanche das 15:00 as 18:00
+                horarios = ["15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00"];
             }
+
+            horarios.forEach(h => {
+                let option = document.createElement('option');
+                option.value = h;
+                option.textContent = h;
+                selectHorario.appendChild(option);
+            });
         }
 
-        function salvarDados() {
-            localStorage.setItem('banco_pausas_nex', criptografar(bancoDeDados));
-        }
-
-        // Soma 20 minutos a um horário "HH:MM"
-        function calcularRetorno(horarioSaida) {
+        function calcularRetornoPrevisto(horarioSaida) {
             const [horas, minutos] = horarioSaida.split(':').map(Number);
             const dataTemp = new Date();
             dataTemp.setHours(horas, minutos + 20, 0, 0);
-            
-            const hRetorno = String(dataTemp.getHours()).padStart(2, '0');
-            const mRetorno = String(dataTemp.getMinutes()).padStart(2, '0');
-            return `${hRetorno}:${mRetorno}`;
+            return `${String(dataTemp.getHours()).padStart(2, '0')}:${String(dataTemp.getMinutes()).padStart(2, '0')}`;
         }
 
-        // Alerta sonoro de Bip
-        function tocarAlertaSonoro() {
-            if (alertaTocando) return; 
-            alertaTocando = true;
-            try {
-                const contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-                const oscilador = contextoAudio.createOscillator();
-                const ganho = contextoAudio.createGain();
-                
-                oscilador.type = 'square';
-                oscilador.frequency.setValueAtTime(440, contextoAudio.currentTime);
-                ganho.gain.setValueAtTime(0.1, contextoAudio.currentTime);
-                
-                oscilador.connect(ganho);
-                ganho.connect(contextoAudio.destination);
-                
-                oscilador.start();
-                oscilador.stop(contextoAudio.currentTime + 0.3);
-
-                setTimeout(() => alertaTocando = false, 60000); 
-            } catch (e) {
-                console.log("Áudio bloqueado pelo navegador até o usuário interagir.");
+        // ==========================================
+        // RENDERIZAÇÃO E STATUS DO DASHBOARD
+        // ==========================================
+        function obterStatusEVisual(pausa) {
+            // Se o atendente já registrou a volta manualmente
+            if (pausa.horarioRetornoReal) {
+                return { 
+                    html: `<span class="badge bg-done">✔️ Concluído</span>`, 
+                    acoesAtivas: false 
+                };
             }
-        }
 
-        // Calcula o Status em Tempo Real da Pausa
-        function obterStatusPausa(saida, retorno) {
+            // Se não voltou, calcula baseado no tempo atual
             const agora = new Date();
             const minAtual = (agora.getHours() * 60) + agora.getMinutes();
-            
-            const [hS, mS] = saida.split(':').map(Number);
-            const [hR, mR] = retorno.split(':').map(Number);
+            const [hS, mS] = pausa.horarioSaida.split(':').map(Number);
+            const [hR, mR] = pausa.horarioRetornoPrevisto.split(':').map(Number);
             const minSaida = (hS * 60) + mS;
             const minRetorno = (hR * 60) + mR;
 
             if (minAtual < minSaida) {
-                return `<span class="status-badge status-aguardando">Aguardando</span>`;
+                return { html: `<span class="badge bg-wait">⏳ Aguardando</span>`, acoesAtivas: true };
             } else if (minAtual >= minSaida && minAtual <= minRetorno) {
                 const restantes = minRetorno - minAtual;
-                return `<span class="status-badge status-em-pausa">Em Pausa (${restantes} min)</span>`;
-            } else if (minAtual > minRetorno && minAtual <= (minRetorno + 120)) { 
-                const atraso = minAtual - minRetorno;
-                return `<span class="status-badge status-atrasado">Atrasado (+${atraso}m)</span>`;
+                return { html: `<span class="badge bg-active">☕ Em Pausa (${restantes}m)</span>`, acoesAtivas: true };
             } else {
-                return `<span class="status-badge status-concluido">Concluído</span>`;
+                const atraso = minAtual - minRetorno;
+                return { html: `<span class="badge bg-late">⚠️ Atrasado (+${atraso}m)</span>`, acoesAtivas: true };
             }
         }
 
         function renderizarTabelaHoje() {
-            tabelaHoje.innerHTML = '';
-            bancoDeDados[hoje].sort((a, b) => a.horarioSaida.localeCompare(b.horarioSaida));
+            const tb = document.querySelector('#tabela-pausas tbody');
+            tb.innerHTML = '';
+            
+            // Ordena pela saída
+            bancoDeDados[hoje].pausas.sort((a, b) => a.horarioSaida.localeCompare(b.horarioSaida));
 
-            bancoDeDados[hoje].forEach((pausa, index) => {
-                const statusHtml = obterStatusPausa(pausa.horarioSaida, pausa.horarioRetorno);
+            bancoDeDados[hoje].pausas.forEach((pausa, index) => {
+                const statusInfo = obterStatusEVisual(pausa);
+                const retornoExibicao = pausa.horarioRetornoReal ? `<span style="color:var(--status-done); font-weight:bold">${pausa.horarioRetornoReal}</span>` : '—';
+                const obsExibicao = pausa.observacao ? `<span style="font-style:italic; font-size:0.85em; color:var(--text-muted)">${pausa.observacao}</span>` : '—';
+
+                // Botões Dinâmicos (Ativos se a pausa não foi concluída)
+                let botoesHtml = '';
+                if (statusInfo.acoesAtivas) {
+                    botoesHtml = `
+                        <div class="action-group">
+                            <button class="btn-sm btn-return" onclick="registrarCheckin(${index})" title="Marcar Retorno">⏱️ Voltar</button>
+                            <button class="btn-sm btn-obs" onclick="editarObservacao(${index})" title="Adicionar Observação">📝 Obs</button>
+                            <button class="btn-sm btn-del" onclick="removerPausa(${index})" title="Cancelar/Excluir">🗑️</button>
+                        </div>
+                    `;
+                } else {
+                    botoesHtml = `<button class="btn-sm btn-disabled" disabled>Finalizado</button>`;
+                }
+
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${pausa.horarioSaida}</strong></td>
-                    <td style="color: var(--btn-success); font-weight: bold;">${pausa.horarioRetorno}</td>
-                    <td>${pausa.nome}</td>
+                    <td class="time-highlight">${pausa.horarioSaida}</td>
+                    <td class="return-time">${pausa.horarioRetornoPrevisto}</td>
+                    <td>${retornoExibicao}</td>
+                    <td style="font-weight: 500;">${pausa.nome}</td>
                     <td>${pausa.tipo}</td>
-                    <td>
-                        <span>${pausa.observacao || '—'}</span>
-                    </td>
-                    <td>${statusHtml}</td>
-                    <td>
-                        <button class="btn-obs" onclick="editarObservacao(${index})" title="Editar ou adicionar motivo">📝 Obs</button>
-                        <button class="btn-remover" onclick="removerPausa(${index})">Cancelar</button>
-                    </td>
+                    <td>${statusInfo.html}</td>
+                    <td>${botoesHtml} <br> ${obsExibicao}</td>
                 `;
-                tabelaHoje.appendChild(tr);
+                tb.appendChild(tr);
             });
-            salvarDados();
             atualizarSelectHistorico();
         }
 
-        // Validação no Envio do Formulário
+        // ==========================================
+        // AÇÕES DO SISTEMA (CRIAR, VOLTAR, EDITAR, EXCLUIR)
+        // ==========================================
         form.addEventListener('submit', function(e) {
             e.preventDefault();
             const nome = document.getElementById('nome').value.trim();
-            const tipo = document.getElementById('tipo').value;
+            const tipoFull = document.getElementById('tipo').value;
+            const tipoLimpo = tipoFull.split(' (')[0]; 
             const horarioSaida = document.getElementById('horario').value;
-            const observacao = document.getElementById('observação').value.trim();
+            const observacao = document.getElementById('observacao').value.trim();
 
-            const horarioRetorno = calcularRetorno(horarioSaida);
+            const horarioRetornoPrevisto = calcularRetornoPrevisto(horarioSaida);
 
-            // =========================================================
-            // REGRA NEX TELECOM: Café da Manhã retorno máximo 10:00
-            // =========================================================
-            if (tipo.includes("Café da Manhã")) {
-                const [hRet, mRet] = horarioRetorno.split(':').map(Number);
-                const minRetornoTotal = hRet * 60 + mRet;
-                const minLimite10h = 10 * 60; // 10h00 em minutos (600)
-
-                if (minRetornoTotal > minLimite10h) {
-                    alert("⛔ PERMISSÃO NEGADA - NEX TELECOM ⛔\n\nO retorno máximo permitido do Café da Manhã é 10h00!\nComo a pausa é de 20 minutos, o último horário de saída autorizado é 09:40.");
-                    return;
-                }
-            }
-
-            bancoDeDados[hoje].push({
+            bancoDeDados[hoje].pausas.push({
+                id: Date.now(), // ID único para rastreio
                 nome,
-                tipo: tipo.split(' (')[0], // Limpa o texto da opção
+                tipo: tipoLimpo,
                 horarioSaida,
-                horarioRetorno,
+                horarioRetornoPrevisto,
+                horarioRetornoReal: null, // Nulo até o atendente clicar em "Voltar"
                 observacao
             });
 
+            registrarLog(`➕ <strong>${nome}</strong> agendou <strong>${tipoLimpo}</strong> para as ${horarioSaida}.`);
+            
             form.reset();
+            document.getElementById('horario').innerHTML = '<option value="" disabled selected>Escolha o tipo primeiro...</option>';
+            salvarDados();
             renderizarTabelaHoje();
         });
 
-        // Adicionar / Editar Motivo na linha agendada
+        // FUNÇÃO DE RETORNO (Obrigatório clicar para concluir)
+        window.registrarCheckin = function(index) {
+            const pausa = bancoDeDados[hoje].pausas[index];
+            const agora = new Date();
+            const horaAtual = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+            
+            if(confirm(`Confirmar o retorno de ${pausa.nome} agora às ${horaAtual}?`)) {
+                pausa.horarioRetornoReal = horaAtual;
+                registrarLog(`✔️ <strong>${pausa.nome}</strong> retornou do ${pausa.tipo} às ${horaAtual}.`);
+                salvarDados();
+                renderizarTabelaHoje();
+            }
+        };
+
         window.editarObservacao = function(index) {
-            const obsAtual = bancoDeDados[hoje][index].observacao || "";
-            const novaObs = prompt("Motivo / Observação (atraso na saída ou retorno):", obsAtual);
+            const pausa = bancoDeDados[hoje].pausas[index];
+            const novaObs = prompt("Adicionar Observação/Motivo para " + pausa.nome + ":", pausa.observacao || "");
             
             if (novaObs !== null) {
-                bancoDeDados[hoje][index].observacao = novaObs.trim();
+                pausa.observacao = novaObs.trim();
+                registrarLog(`📝 Observação inserida para <strong>${pausa.nome}</strong>: "${pausa.observacao}"`);
+                salvarDados();
                 renderizarTabelaHoje();
             }
         };
 
         window.removerPausa = function(index) {
-            if(confirm("Tem certeza que deseja cancelar esta pausa?")) {
-                bancoDeDados[hoje].splice(index, 1);
+            const pausa = bancoDeDados[hoje].pausas[index];
+            if(confirm(`⚠️ TEM CERTEZA? \nIsto irá cancelar e remover a pausa de ${pausa.nome}. A exclusão ficará gravada no log de auditoria.`)) {
+                registrarLog(`🗑️ <strong>EXCLUSÃO:</strong> A pausa de <strong>${pausa.nome}</strong> (${pausa.horarioSaida}) foi cancelada.`);
+                bancoDeDados[hoje].pausas.splice(index, 1);
+                salvarDados();
                 renderizarTabelaHoje();
             }
         };
 
-        // Sistema de Alertas no Topo
+        // ==========================================
+        // ALERTAS E MONITORAMENTO
+        // ==========================================
+        function tocarAlertaSonoro() {
+            if (alertaTocando) return; 
+            alertaTocando = true;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+                setTimeout(() => alertaTocando = false, 60000); 
+            } catch (e) { }
+        }
+
         function verificarAlertas() {
             const agora = new Date();
             const minAtual = (agora.getHours() * 60) + agora.getMinutes();
             let emAlerta = false;
-            let mensagem = "";
+            let mensagem = "<strong>Notificações do Sistema:</strong><br>";
 
-            bancoDeDados[hoje].forEach(pausa => {
+            bancoDeDados[hoje].pausas.forEach(pausa => {
+                if (pausa.horarioRetornoReal) return; // Ignora se já concluiu
+
                 const [hSaida, mSaida] = pausa.horarioSaida.split(':').map(Number);
-                const [hRet, mRet] = pausa.horarioRetorno.split(':').map(Number);
+                const [hRet, mRet] = pausa.horarioRetornoPrevisto.split(':').map(Number);
                 const minSaida = (hSaida * 60) + mSaida;
                 const minRetorno = (hRet * 60) + mRet;
 
-                // Alerta de Saída Próxima (faltam 5 min ou é agora)
                 if (minSaida - minAtual >= 0 && minSaida - minAtual <= 5) {
                     emAlerta = true;
-                    mensagem += `☕ <strong>${pausa.nome}</strong> está na hora de sair para o ${pausa.tipo} (${pausa.horarioSaida}).<br>`;
+                    mensagem += `• ${pausa.nome} iniciará o ${pausa.tipo} em breve (${pausa.horarioSaida}).<br>`;
                 }
-                // Alerta de Atraso no Retorno
-                if (minAtual > minRetorno && minAtual <= minRetorno + 10) {
+                if (minAtual > minRetorno) {
                     emAlerta = true;
-                    mensagem += `⚠️ <strong>${pausa.nome}</strong> ultrapassou o horário de retorno das ${pausa.horarioRetorno}!<br>`;
+                    mensagem += `• 🚨 ${pausa.nome} está <strong>ATRASADO</strong> (Previsão era ${pausa.horarioRetornoPrevisto}).<br>`;
                 }
             });
 
@@ -469,73 +554,96 @@
                 alertBox.style.display = 'none';
                 alertaTocando = false;
             }
-
-            // Atualiza os status dos cards em tempo real a cada checagem
             renderizarTabelaHoje();
         }
 
-        // --- FUNCIONALIDADES EXTRAS ---
-
+        // ==========================================
+        // UI & VISUALIZAÇÃO (HISTÓRICO)
+        // ==========================================
         function toggleTema() {
             document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-            localStorage.setItem('temaEscuro_nex', isDark);
+            localStorage.setItem('temaEscuro_nex_pro', document.body.classList.contains('dark-mode'));
         }
-        if (localStorage.getItem('temaEscuro_nex') === 'true') {
-            document.body.classList.add('dark-mode');
-        }
+        if (localStorage.getItem('temaEscuro_nex_pro') === 'true') document.body.classList.add('dark-mode');
 
-        function toggleHistorico() {
-            const histBox = document.getElementById('historico-box');
-            const hojeBox = document.getElementById('hoje-box');
-            if (histBox.style.display === 'none' || histBox.style.display === '') {
-                histBox.style.display = 'block';
-                hojeBox.style.display = 'none';
+        function toggleView() {
+            const dash = document.getElementById('view-dashboard');
+            const hist = document.getElementById('view-historico');
+            const btn = document.getElementById('btn-toggle-view');
+
+            if (dash.style.display !== 'none') {
+                dash.style.display = 'none';
+                hist.style.display = 'block';
+                btn.innerText = "⬅️ Voltar ao Painel";
+                atualizarSelectHistorico();
             } else {
-                histBox.style.display = 'none';
-                hojeBox.style.display = 'block';
+                dash.style.display = 'grid';
+                hist.style.display = 'none';
+                btn.innerText = "📅 Auditoria & Histórico";
             }
         }
 
         function atualizarSelectHistorico() {
             const select = document.getElementById('select-data-historico');
-            select.innerHTML = '<option value="" disabled selected>Selecione uma data...</option>';
+            select.innerHTML = '<option value="" disabled selected>Selecione a Data...</option>';
             
             Object.keys(bancoDeDados).forEach(data => {
-                if (data !== hoje && bancoDeDados[data].length > 0) {
-                    const option = document.createElement('option');
-                    option.value = data;
-                    option.innerText = data;
-                    select.appendChild(option);
-                }
+                const option = document.createElement('option');
+                option.value = data;
+                option.innerText = data === hoje ? `${data} (Hoje)` : data;
+                select.appendChild(option);
             });
         }
 
         window.carregarHistoricoDia = function() {
             const dataSelecionada = document.getElementById('select-data-historico').value;
             const tbHist = document.querySelector('#tabela-historico tbody');
+            const ulLogs = document.getElementById('lista-auditoria');
+            
             tbHist.innerHTML = '';
+            ulLogs.innerHTML = '';
 
             if(bancoDeDados[dataSelecionada]) {
-                bancoDeDados[dataSelecionada].forEach(pausa => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${pausa.horarioSaida}</strong></td>
-                        <td><strong>${pausa.horarioRetorno}</strong></td>
-                        <td>${pausa.nome}</td>
-                        <td>${pausa.tipo}</td>
-                        <td>${pausa.observacao || '—'}</td>
-                    `;
-                    tbHist.appendChild(tr);
-                });
+                const dados = bancoDeDados[dataSelecionada];
+                
+                // Renderiza Tabela de Pausas
+                if(dados.pausas.length === 0) {
+                    tbHist.innerHTML = '<tr><td colspan="6" class="text-muted">Nenhuma pausa registrada neste dia.</td></tr>';
+                } else {
+                    dados.pausas.forEach(pausa => {
+                        const statusBadge = pausa.horarioRetornoReal ? `<span class="badge bg-done">Concluído</span>` : `<span class="badge bg-late">Não Finalizado</span>`;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${pausa.horarioSaida}</td>
+                            <td class="return-time">${pausa.horarioRetornoReal || '—'}</td>
+                            <td>${pausa.nome}</td>
+                            <td>${pausa.tipo}</td>
+                            <td>${pausa.observacao || '—'}</td>
+                            <td>${statusBadge}</td>
+                        `;
+                        tbHist.appendChild(tr);
+                    });
+                }
+
+                // Renderiza Log de Auditoria
+                if(dados.logs.length === 0) {
+                    ulLogs.innerHTML = '<li class="audit-item text-muted">Sem logs de sistema para este dia.</li>';
+                } else {
+                    // Inverte para os mais recentes ficarem no topo
+                    [...dados.logs].reverse().forEach(log => {
+                        const li = document.createElement('li');
+                        li.className = 'audit-item';
+                        li.innerHTML = `<span class="audit-time">[${log.hora}]</span> ${log.msg}`;
+                        ulLogs.appendChild(li);
+                    });
+                }
             }
         };
 
         // Inicialização
-        popularHorariosPredefinidos(); // Chama a função para preencher os horários do dropdown
         renderizarTabelaHoje();
-        setInterval(verificarAlertas, 30000); // Atualiza os alarmes e os badges de status a cada 30s
-        verificarAlertas(); 
+        setInterval(verificarAlertas, 30000); 
+        setTimeout(verificarAlertas, 1000); // Roda 1 seg após abrir
 
     </script>
 </body>
