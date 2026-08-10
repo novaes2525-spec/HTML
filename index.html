@@ -3,659 +3,462 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEX TELECOM | Controle de Operações</title>
-    <!-- Biblioteca CryptoJS para Criptografia -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <title>Nex Telecom - Análise de O.S</title>
+    
+    <!-- Bibliotecas Externas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
     <style>
-        /* === VARIÁVEIS DE TEMA CORPORATIVO === */
-        :root {
-            --bg-color: #f4f7f8;
-            --surface-color: #ffffff;
-            --text-main: #2c3e50;
-            --text-muted: #7f8c8d;
-            --border-color: #e0e6ed;
-            
-            --nex-blue: #002D62;
-            --nex-blue-hover: #001A3D;
-            --nex-orange: #FF6600;
-            --nex-orange-hover: #CC5200;
-            
-            --status-wait: #3498db;
-            --status-active: #f39c12;
-            --status-late: #e74c3c;
-            --status-done: #27ae60;
+        /* Fundo Azul Marinho profundo */
+        body { 
+            background: linear-gradient(135deg, #020617 0%, #0f172a 100%); 
+            color: #f8fafc; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
         }
-
-        body.dark-mode {
-            --bg-color: #0b1320;
-            --surface-color: #15243b;
-            --text-main: #ecf0f1;
-            --text-muted: #bdc3c7;
-            --border-color: #1e3354;
-            --nex-blue: #FF6600; /* Destaque laranja no escuro */
-            --nex-blue-hover: #CC5200;
-            --nex-orange: #004080;
+        .glass-card { 
+            background: rgba(15, 23, 42, 0.6); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            transition: 0.3s;
-            padding-bottom: 40px;
-        }
-
-        /* === NAVBAR === */
-        .navbar {
-            background-color: var(--nex-blue);
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .navbar h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 1px; }
-        .navbar-actions { display: flex; gap: 15px; }
-
-        .btn {
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            font-size: 0.9rem;
-        }
-        .btn-outline { background: transparent; border: 1px solid white; color: white; }
-        .btn-outline:hover { background: rgba(255,255,255,0.1); }
-        .btn-primary { background-color: var(--nex-orange); color: white; }
-        .btn-primary:hover { background-color: var(--nex-orange-hover); }
-
-        /* === LAYOUT PRINCIPAL === */
-        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
-        @media(min-width: 992px) { .dashboard-grid { grid-template-columns: 300px 1fr; } }
-
-        .card {
-            background-color: var(--surface-color);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-            border: 1px solid var(--border-color);
-        }
-
-        .card-title {
-            font-size: 1.1rem;
-            color: var(--nex-blue);
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 10px;
-        }
-        body.dark-mode .card-title { color: #fff; border-color: var(--nex-orange); }
-
-        /* === FORMULÁRIO === */
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
-        .form-control {
-            width: 100%; padding: 10px 12px; border: 1px solid var(--border-color);
-            border-radius: 6px; background-color: var(--bg-color); color: var(--text-main);
-            font-size: 0.95rem; outline: none; transition: 0.3s;
-        }
-        .form-control:focus { border-color: var(--nex-orange); box-shadow: 0 0 0 3px rgba(255,102,0,0.1); }
+        .upload-area { border: 2px dashed rgba(255,255,255,0.15); transition: all 0.3s ease; }
+        .upload-area:hover { border-color: #f97316; background: rgba(249, 115, 22, 0.05); }
         
-        .btn-block { width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; }
-
-        /* === TABELAS === */
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
-        th { background-color: rgba(0, 45, 98, 0.05); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; }
-        body.dark-mode th { background-color: rgba(255, 102, 0, 0.1); }
+        /* Modais */
+        .modal-bg { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); }
         
-        tr:hover { background-color: rgba(0,0,0,0.02); }
-        body.dark-mode tr:hover { background-color: rgba(255,255,255,0.02); }
-
-        .time-highlight { font-weight: bold; font-size: 1rem; color: var(--text-main); }
-        .return-time { color: var(--nex-orange); font-weight: bold; }
-
-        /* === BADGES & ACTIONS === */
-        .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: inline-block; }
-        .bg-wait { background-color: rgba(52, 152, 219, 0.15); color: var(--status-wait); }
-        .bg-active { background-color: rgba(243, 156, 18, 0.15); color: var(--status-active); }
-        .bg-late { background-color: rgba(231, 76, 60, 0.15); color: var(--status-late); animation: pulse 1.5s infinite; }
-        .bg-done { background-color: rgba(39, 174, 96, 0.15); color: var(--status-done); }
-
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
-
-        .action-group { display: flex; gap: 8px; }
-        .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 4px; border: none; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
-        .btn-return { background-color: var(--status-done); } .btn-return:hover { background-color: #219653; }
-        .btn-obs { background-color: var(--status-wait); } .btn-obs:hover { background-color: #2980b9; }
-        .btn-del { background-color: var(--status-late); } .btn-del:hover { background-color: #c0392b; }
-        .btn-disabled { background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
-
-        /* === ALERTAS === */
-        #alert-box {
-            background-color: rgba(231, 76, 60, 0.1); border-left: 4px solid var(--status-late);
-            color: var(--status-late); padding: 15px 20px; border-radius: 4px;
-            margin-bottom: 20px; display: none; font-weight: 500;
-        }
-
-        /* === HISTÓRICO / AUDITORIA === */
-        #view-historico { display: none; }
-        .audit-log-list { list-style: none; max-height: 400px; overflow-y: auto; padding-right: 10px; }
-        .audit-item { padding: 10px 0; border-bottom: 1px dashed var(--border-color); font-size: 0.85rem; }
-        .audit-time { font-weight: bold; color: var(--nex-orange); margin-right: 10px; }
+        /* Esconde texto selecionado para evitar cópias indesejadas */
+        * { user-select: none; }
+        input { user-select: text; }
     </style>
+
+    <!-- BLOQUEIO ANTI-F12 / INSPECT -->
+    <script>
+        document.addEventListener('contextmenu', event => event.preventDefault()); // Bloqueia botão direito
+        document.onkeydown = function(e) {
+            // Bloqueia F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+C
+            if(e.keyCode == 123) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+        };
+    </script>
 </head>
-<body>
+<body class="flex flex-col min-h-screen">
 
-    <header class="navbar">
-        <h1>NEX TELECOM <span style="font-size: 0.9rem; font-weight: normal; opacity: 0.8;">| Controle de Pausas</span></h1>
-        <div class="navbar-actions">
-            <button class="btn btn-outline" onclick="toggleTema()">🌓 Tema</button>
-            <button class="btn btn-outline" id="btn-toggle-view" onclick="toggleView()">📅 Auditoria & Histórico</button>
-        </div>
-    </header>
-
-    <div class="container">
-        <div id="alert-box"></div>
-
-        <!-- DASHBOARD HOJE -->
-        <div id="view-dashboard" class="dashboard-grid">
+    <!-- TELA DE LOGIN -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center modal-bg">
+        <div class="glass-card p-8 w-full max-w-md text-center">
+            <img src="logo.png" alt="Nex Telecom" class="h-16 mx-auto mb-6 bg-white p-2 rounded-xl" onerror="this.style.display='none'">
+            <h2 class="text-2xl font-bold mb-2"><span class="text-slate-100">NEX</span> <span class="text-orange-500">TELECOM</span></h2>
+            <p class="text-slate-400 mb-6 text-sm">Acesso restrito à Liderança</p>
             
-            <!-- COLUNA ESQUERDA: FORMULÁRIO -->
-            <section>
-                <div class="card">
-                    <h2 class="card-title">Nova Pausa (20 min)</h2>
-                    <form id="form-pausa">
-                        <div class="form-group">
-                            <label>Nome do Colaborador</label>
-                            <input type="text" id="nome" class="form-control" placeholder="Digite o nome..." required>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label>Tipo de Pausa</label>
-                            <select id="tipo" class="form-control" required onchange="atualizarHorariosDisponiveis()">
-                                <option value="" disabled selected>Selecione o tipo...</option>
-                                <option value="Café da Manhã">Café da Manhã (Retorno máx 10h)</option>
-                                <option value="Almoço">Almoço</option>
-                                <option value="Lanche da Tarde">Lanche da Tarde</option>
-                            </select>
-                        </div>
+            <div class="space-y-4">
+                <input type="text" id="loginUser" placeholder="Usuário" class="w-full p-3 rounded-lg bg-slate-800/50 border border-slate-700 text-white focus:outline-none focus:border-orange-500">
+                <input type="password" id="loginPass" placeholder="Senha" class="w-full p-3 rounded-lg bg-slate-800/50 border border-slate-700 text-white focus:outline-none focus:border-orange-500">
+                <button onclick="fazerLogin()" class="w-full p-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition-colors shadow-lg">Entrar no Sistema</button>
+                <p id="loginError" class="text-rose-500 text-sm hidden mt-2">Credenciais inválidas.</p>
+            </div>
+        </div>
+    </div>
 
-                        <!-- LISTA DINÂMICA -->
-                        <div class="form-group">
-                            <label>Horário de Saída</label>
-                            <select id="horario" class="form-control" required>
-                                <option value="" disabled selected>Escolha o tipo primeiro...</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Observação (Opcional)</label>
-                            <input type="text" id="observacao" class="form-control" placeholder="Motivo de atraso/antecipação...">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-block">Agendar Pausa</button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- COLUNA DIREITA: TABELA ATIVA -->
-            <section>
-                <div class="card">
-                    <h2 class="card-title" id="titulo-data-hoje">Painel de Operações - Hoje</h2>
-                    <div class="table-responsive">
-                        <table id="tabela-pausas">
-                            <thead>
-                                <tr>
-                                    <th>Saída</th>
-                                    <th>Previsto</th>
-                                    <th>Retorno</th>
-                                    <th>Colaborador</th>
-                                    <th>Pausa</th>
-                                    <th>Status</th>
-                                    <th>Ações Corporativas</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+    <!-- DASHBOARD PRINCIPAL (Escondido até logar) -->
+    <div id="appContent" class="hidden p-4 md:p-8 flex-grow">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Cabeçalho -->
+            <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <div class="flex items-center gap-5">
+                    <img src="logo.png" alt="Logo Nex Telecom" class="h-14 w-auto bg-white p-2 rounded-xl shadow-lg object-contain" onerror="this.style.display='none'">
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-wide">
+                            <span class="text-slate-100">NEX</span> <span class="text-orange-500">TELECOM</span>
+                        </h1>
+                        <p class="text-slate-400 mt-1">Análise automatizada de O.S</p>
                     </div>
                 </div>
-            </section>
-        </div>
-
-        <!-- TELA DE HISTÓRICO E AUDITORIA -->
-        <div id="view-historico">
-            <div class="card" style="margin-bottom: 20px;">
-                <h2 class="card-title">Consultar Histórico de Operações</h2>
-                <div class="form-group" style="max-width: 300px;">
-                    <label>Selecione a Data:</label>
-                    <select id="select-data-historico" class="form-control" onchange="carregarHistoricoDia()">
-                        <option value="" disabled selected>Carregando datas...</option>
-                    </select>
+                
+                <div class="flex gap-4">
+                    <button onclick="abrirModalHistorico()" class="glass-card px-4 py-2 hover:bg-slate-800 transition-colors flex items-center gap-2 text-slate-300">
+                        <i class="fas fa-history text-blue-400"></i> Ver Histórico
+                    </button>
+                    <div class="upload-area p-3 rounded-xl cursor-pointer text-center relative px-6 flex flex-col justify-center" onclick="document.getElementById('fileUpload').click()">
+                        <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv" class="hidden">
+                        <i class="fas fa-file-excel text-xl text-emerald-400 mb-1"></i>
+                        <p class="text-sm font-medium text-slate-200">Importar Planilha</p>
+                    </div>
                 </div>
+            </header>
+
+            <!-- Ações Pós-Análise -->
+            <div id="actionContainer" class="hidden flex justify-end mb-6">
+                <button onclick="salvarRelatorioNoHistorico()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg shadow-lg font-semibold flex items-center gap-2 transition-colors">
+                    <i class="fas fa-save"></i> Salvar este Mês no Histórico
+                </button>
             </div>
 
-            <div class="dashboard-grid">
-                <!-- Tabela de Pausas da Data -->
-                <div class="card">
-                    <h2 class="card-title">Pausas Registradas</h2>
-                    <div class="table-responsive">
-                        <table id="tabela-historico">
-                            <thead>
-                                <tr>
-                                    <th>Saída</th>
-                                    <th>Retorno Real</th>
-                                    <th>Nome</th>
-                                    <th>Tipo</th>
-                                    <th>Obs Final</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+            <!-- Container de Resultados -->
+            <div id="resultsContainer" class="hidden space-y-6">
+                <!-- Cards de Resumo Geral -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 border-l-4 border-l-blue-400">
+                        <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Total de Atendimentos</h3>
+                        <p class="text-4xl font-bold mt-2 text-white" id="valTotal">-</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-l-emerald-500">
+                        <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Concluídos (Sem O.S)</h3>
+                        <p class="text-4xl font-bold mt-2 text-emerald-400" id="valSemOs">-</p>
+                        <p class="text-xs text-slate-400 mt-1">Resolvidos diretamente</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-l-rose-500">
+                        <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Pendentes (Geraram O.S)</h3>
+                        <p class="text-4xl font-bold mt-2 text-rose-500" id="valPendentes">-</p>
+                        <p class="text-xs text-slate-400 mt-1">Precisaram de suporte externo</p>
                     </div>
                 </div>
 
-                <!-- Log de Auditoria -->
-                <div class="card">
-                    <h2 class="card-title">Log de Auditoria (Rastreio)</h2>
-                    <ul class="audit-log-list" id="lista-auditoria">
-                        <li class="audit-item text-muted">Selecione uma data para ver as atividades.</li>
-                    </ul>
+                <!-- Cards de Pontos de Atenção -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-6 border-l-4 border-l-rose-500 relative overflow-hidden bg-rose-900/10">
+                        <div class="absolute top-0 right-0 p-4 opacity-20"><i class="fas fa-exclamation-triangle text-6xl text-rose-500"></i></div>
+                        <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Atendente que mais gerou O.S</h3>
+                        <p class="text-2xl font-bold mt-2 text-rose-400 truncate" id="valTopOs">-</p>
+                        <p class="text-sm text-slate-300 mt-1" id="valTopOsCount">- Atendimentos Pendentes</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-l-purple-500 relative overflow-hidden bg-purple-900/10">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-arrow-trend-down text-6xl text-purple-400"></i></div>
+                        <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Pior Taxa de Conclusão (Sem O.S)</h3>
+                        <p class="text-2xl font-bold mt-2 text-purple-400 truncate" id="valMinConcluidos">-</p>
+                        <p class="text-sm text-slate-300 mt-1" id="valMinConcluidosCount">- Eficiência</p>
+                    </div>
+                </div>
+
+                <!-- Gráficos -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-slate-200">Comparativo Lado a Lado por Atendente</h3>
+                        <canvas id="chartAtendentes"></canvas>
+                    </div>
+                    <div class="glass-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-slate-200">Eficiência de Resolução Imediata</h3>
+                        <div class="h-[300px] flex justify-center">
+                            <canvas id="chartProporcao"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela Detalhada -->
+                <div class="glass-card p-6 overflow-x-auto">
+                    <h3 class="text-lg font-semibold mb-4 text-slate-200">Detalhamento por Colaborador</h3>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700/50 text-slate-400 text-sm">
+                                <th class="py-3 px-4 font-medium">Atendente</th>
+                                <th class="py-3 px-4 font-medium">Total Atend.</th>
+                                <th class="py-3 px-4 font-medium text-emerald-400">Concluídos (Sem O.S)</th>
+                                <th class="py-3 px-4 font-medium text-rose-400">Pendentes (Com O.S)</th>
+                                <th class="py-3 px-4 font-medium">Taxa de Resolução %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="text-sm"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
+    </div>
 
+    <!-- MODAL DE HISTÓRICO -->
+    <div id="modalHistorico" class="fixed inset-0 z-50 hidden items-center justify-center modal-bg p-4">
+        <div class="glass-card p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative">
+            <button onclick="fecharModalHistorico()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            <h2 class="text-2xl font-bold mb-6 text-slate-100"><i class="fas fa-history text-blue-400 mr-2"></i> Histórico de Relatórios</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700/50 text-slate-400 text-sm">
+                            <th class="py-3 px-4 font-medium">Data do Registro</th>
+                            <th class="py-3 px-4 font-medium">Referência (Mês/Ano)</th>
+                            <th class="py-3 px-4 font-medium">Total</th>
+                            <th class="py-3 px-4 font-medium text-emerald-400">Concluídos</th>
+                            <th class="py-3 px-4 font-medium text-rose-400">Pendentes (O.S)</th>
+                            <th class="py-3 px-4 font-medium">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaHistorico" class="text-sm">
+                        <!-- Preenchido via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <script>
-        // ==========================================
-        // CONFIGURAÇÕES GERAIS E CRIPTOGRAFIA
-        // ==========================================
-        const CHAVE_SECRETA = "NexTelecom_CorpKey_2026";
-
-        function criptografar(dado) {
-            return CryptoJS.AES.encrypt(JSON.stringify(dado), CHAVE_SECRETA).toString();
-        }
-        function descriptografar(dadoCriptografado) {
-            try {
-                if (!dadoCriptografado) return null;
-                const bytes = CryptoJS.AES.decrypt(dadoCriptografado, CHAVE_SECRETA);
-                return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-            } catch (e) { return null; }
-        }
-
-        // ==========================================
-        // ESTRUTURA DO BANCO DE DADOS
-        // ==========================================
-        let bancoDeDados = descriptografar(localStorage.getItem('banco_pausas_nex_pro')) || {};
-        let hoje = new Date().toLocaleDateString('pt-BR');
-        
-        if (!bancoDeDados[hoje]) {
-            bancoDeDados[hoje] = { pausas: [], logs: [] };
-        } else if (Array.isArray(bancoDeDados[hoje])) {
-            bancoDeDados[hoje] = { pausas: bancoDeDados[hoje], logs: [] };
-        }
-
-        const form = document.getElementById('form-pausa');
-        const alertBox = document.getElementById('alert-box');
-        let alertaTocando = false;
-
-        document.getElementById('titulo-data-hoje').innerText = `Painel de Operações - ${hoje}`;
-
-        function salvarDados() {
-            localStorage.setItem('banco_pausas_nex_pro', criptografar(bancoDeDados));
-        }
-
-        // ==========================================
-        // LÓGICA DE AUDITORIA (LOGS)
-        // ==========================================
-        function registrarLog(mensagem) {
-            const agora = new Date();
-            const horaStr = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}:${String(agora.getSeconds()).padStart(2, '0')}`;
-            bancoDeDados[hoje].logs.push({ hora: horaStr, msg: mensagem });
-            salvarDados();
-        }
-
-        // ==========================================
-        // LÓGICA DE HORÁRIOS INTELIGENTES
-        // ==========================================
-        function atualizarHorariosDisponiveis() {
-            const tipo = document.getElementById('tipo').value;
-            const selectHorario = document.getElementById('horario');
-            selectHorario.innerHTML = '<option value="" disabled selected>Selecione o Horário...</option>';
+        // 1. SISTEMA DE LOGIN (Ofuscação leve com Base64)
+        // btoa('Admin') = 'QWRtaW4=' | btoa('Nex@Admin') = 'TmV4QEFkbWlu'
+        function fazerLogin() {
+            const u = document.getElementById('loginUser').value;
+            const p = document.getElementById('loginPass').value;
             
-            let horarios = [];
-
-            if (tipo.includes("Café da Manhã")) {
-                horarios = ["08:30", "08:50", "09:10", "09:30", "09:40"]; 
-            } else if (tipo === "Almoço") {
-                horarios = ["11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00"];
-            } else if (tipo === "Lanche da Tarde") {
-                horarios = ["15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00"];
-            }
-
-            horarios.forEach(h => {
-                let option = document.createElement('option');
-                option.value = h;
-                option.textContent = h;
-                selectHorario.appendChild(option);
-            });
-        }
-
-        function calcularRetornoPrevisto(horarioSaida) {
-            const [horas, minutos] = horarioSaida.split(':').map(Number);
-            const dataTemp = new Date();
-            dataTemp.setHours(horas, minutos + 20, 0, 0);
-            return `${String(dataTemp.getHours()).padStart(2, '0')}:${String(dataTemp.getMinutes()).padStart(2, '0')}`;
-        }
-
-        // ==========================================
-        // RENDERIZAÇÃO E STATUS DO DASHBOARD
-        // ==========================================
-        function obterStatusEVisual(pausa) {
-            if (pausa.horarioRetornoReal) {
-                return { 
-                    html: `<span class="badge bg-done">✔️ Concluído</span>`, 
-                    acoesAtivas: false 
-                };
-            }
-
-            const agora = new Date();
-            const minAtual = (agora.getHours() * 60) + agora.getMinutes();
-            const [hS, mS] = pausa.horarioSaida.split(':').map(Number);
-            const [hR, mR] = pausa.horarioRetornoPrevisto.split(':').map(Number);
-            const minSaida = (hS * 60) + mS;
-            const minRetorno = (hR * 60) + mR;
-
-            if (minAtual < minSaida) {
-                return { html: `<span class="badge bg-wait">⏳ Aguardando</span>`, acoesAtivas: true };
-            } else if (minAtual >= minSaida && minAtual <= minRetorno) {
-                const restantes = minRetorno - minAtual;
-                return { html: `<span class="badge bg-active">☕ Em Pausa (${restantes}m)</span>`, acoesAtivas: true };
+            if(btoa(u) === 'QWRtaW4=' && btoa(p) === 'TmV4QEFkbWlu') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContent').classList.remove('hidden');
+                document.getElementById('appContent').classList.add('flex');
             } else {
-                const atraso = minAtual - minRetorno;
-                return { html: `<span class="badge bg-late">⚠️ Atrasado (+${atraso}m)</span>`, acoesAtivas: true };
+                document.getElementById('loginError').classList.remove('hidden');
             }
         }
 
-        function renderizarTabelaHoje() {
-            const tb = document.querySelector('#tabela-pausas tbody');
-            tb.innerHTML = '';
-            
-            bancoDeDados[hoje].pausas.sort((a, b) => a.horarioSaida.localeCompare(b.horarioSaida));
+        // 2. LÓGICA DE PLANILHA
+        const COL_ATENDENTE = ['atendente', 'usuario', 'usuário', 'responsavel', 'responsável', 'aberto por'];
+        const COL_STATUS = ['status', 'situacao', 'situação', 'estado'];
+        
+        let chartBarInstance = null;
+        let chartPieInstance = null;
+        
+        // Variaveis globais para salvar no historico
+        let relatorioAtual = null;
 
-            bancoDeDados[hoje].pausas.forEach((pausa, index) => {
-                const statusInfo = obterStatusEVisual(pausa);
-                const retornoExibicao = pausa.horarioRetornoReal ? `<span style="color:var(--status-done); font-weight:bold">${pausa.horarioRetornoReal}</span>` : '—';
-                const obsExibicao = pausa.observacao ? `<span style="font-style:italic; font-size:0.85em; color:var(--text-muted)">${pausa.observacao}</span>` : '—';
+        document.getElementById('fileUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
 
-                let botoesHtml = '';
-                if (statusInfo.acoesAtivas) {
-                    botoesHtml = `
-                        <div class="action-group">
-                            <button class="btn-sm btn-return" onclick="registrarCheckin(${index})" title="Marcar Retorno">⏱️ Voltar</button>
-                            <button class="btn-sm btn-obs" onclick="editarObservacao(${index})" title="Adicionar Observação">📝 Obs</button>
-                            <button class="btn-sm btn-del" onclick="removerPausa(${index})" title="Cancelar/Excluir">🗑️</button>
-                        </div>
-                    `;
-                } else {
-                    botoesHtml = `<button class="btn-sm btn-disabled" disabled>Finalizado</button>`;
-                }
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="time-highlight">${pausa.horarioSaida}</td>
-                    <td class="return-time">${pausa.horarioRetornoPrevisto}</td>
-                    <td>${retornoExibicao}</td>
-                    <td style="font-weight: 500;">${pausa.nome}</td>
-                    <td>${pausa.tipo}</td>
-                    <td>${statusInfo.html}</td>
-                    <td>${botoesHtml} <br> ${obsExibicao}</td>
-                `;
-                tb.appendChild(tr);
-            });
-            atualizarSelectHistorico();
-        }
-
-        // ==========================================
-        // AÇÕES DO SISTEMA (CRIAR, VOLTAR, EDITAR, EXCLUIR)
-        // ==========================================
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const nome = document.getElementById('nome').value.trim();
-            const tipoFull = document.getElementById('tipo').value;
-            const tipoLimpo = tipoFull.split(' (')[0]; 
-            const horarioSaida = document.getElementById('horario').value;
-            const observacao = document.getElementById('observacao').value.trim();
-
-            const horarioRetornoPrevisto = calcularRetornoPrevisto(horarioSaida);
-
-            bancoDeDados[hoje].pausas.push({
-                id: Date.now(), 
-                nome,
-                tipo: tipoLimpo,
-                horarioSaida,
-                horarioRetornoPrevisto,
-                horarioRetornoReal: null,
-                observacao
-            });
-
-            registrarLog(`➕ <strong>${nome}</strong> agendou <strong>${tipoLimpo}</strong> para as ${horarioSaida}.`);
-            
-            form.reset();
-            document.getElementById('horario').innerHTML = '<option value="" disabled selected>Escolha o tipo primeiro...</option>';
-            salvarDados();
-            renderizarTabelaHoje();
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                const json = XLSX.utils.sheet_to_json(worksheet);
+                processarDados(json);
+            };
+            reader.readAsArrayBuffer(file);
         });
 
-        window.registrarCheckin = function(index) {
-            const pausa = bancoDeDados[hoje].pausas[index];
-            const agora = new Date();
-            const horaAtual = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-            
-            if(confirm(`Confirmar o retorno de ${pausa.nome} agora às ${horaAtual}?`)) {
-                pausa.horarioRetornoReal = horaAtual;
-                registrarLog(`✔️ <strong>${pausa.nome}</strong> retornou do ${pausa.tipo} às ${horaAtual}.`);
-                salvarDados();
-                renderizarTabelaHoje();
+        function findKeyByKeywords(obj, keywords) {
+            const keys = Object.keys(obj);
+            for (let key of keys) {
+                if (keywords.some(kw => key.toLowerCase().includes(kw))) return key;
             }
-        };
-
-        window.editarObservacao = function(index) {
-            const pausa = bancoDeDados[hoje].pausas[index];
-            const novaObs = prompt("Adicionar Observação/Motivo para " + pausa.nome + ":", pausa.observacao || "");
-            
-            if (novaObs !== null) {
-                pausa.observacao = novaObs.trim();
-                registrarLog(`📝 Observação inserida para <strong>${pausa.nome}</strong>: "${pausa.observacao}"`);
-                salvarDados();
-                renderizarTabelaHoje();
-            }
-        };
-
-        window.removerPausa = function(index) {
-            const pausa = bancoDeDados[hoje].pausas[index];
-            if(confirm(`⚠️ TEM CERTEZA? \nIsto irá cancelar e remover a pausa de ${pausa.nome}. A exclusão ficará gravada no log de auditoria.`)) {
-                registrarLog(`🗑️ <strong>EXCLUSÃO:</strong> A pausa de <strong>${pausa.nome}</strong> (${pausa.horarioSaida}) foi cancelada.`);
-                bancoDeDados[hoje].pausas.splice(index, 1);
-                salvarDados();
-                renderizarTabelaHoje();
-            }
-        };
-
-        // ==========================================
-        // ALERTAS E MONITORAMENTO
-        // ==========================================
-        function tocarAlertaSonoro() {
-            if (alertaTocando) return; 
-            alertaTocando = true;
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(400, ctx.currentTime);
-                gain.gain.setValueAtTime(0.1, ctx.currentTime);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.5);
-                setTimeout(() => alertaTocando = false, 60000); 
-            } catch (e) { }
+            return null;
         }
 
-        function verificarAlertas() {
-            const agora = new Date();
-            const minAtual = (agora.getHours() * 60) + agora.getMinutes();
-            let emAlerta = false;
-            let mensagem = "<strong>Notificações do Sistema:</strong><br>";
+        function processarDados(dados) {
+            if(dados.length === 0) return alert("A planilha parece estar vazia.");
 
-            bancoDeDados[hoje].pausas.forEach(pausa => {
-                if (pausa.horarioRetornoReal) return; 
+            const primeiraLinha = dados[0];
+            const chaveAtendente = findKeyByKeywords(primeiraLinha, COL_ATENDENTE);
+            const chaveStatus = findKeyByKeywords(primeiraLinha, COL_STATUS);
 
-                const [hSaida, mSaida] = pausa.horarioSaida.split(':').map(Number);
-                const [hRet, mRet] = pausa.horarioRetornoPrevisto.split(':').map(Number);
-                const minSaida = (hSaida * 60) + mSaida;
-                const minRetorno = (hRet * 60) + mRet;
+            if (!chaveAtendente || !chaveStatus) return alert("Não foi possível identificar as colunas.");
 
-                if (minSaida - minAtual >= 0 && minSaida - minAtual <= 5) {
-                    emAlerta = true;
-                    mensagem += `• ${pausa.nome} iniciará o ${pausa.tipo} em breve (${pausa.horarioSaida}).<br>`;
-                }
-                if (minAtual > minRetorno) {
-                    emAlerta = true;
-                    mensagem += `• 🚨 ${pausa.nome} está <strong>ATRASADO</strong> (Previsão era ${pausa.horarioRetornoPrevisto}).<br>`;
-                }
-            });
-
-            if (emAlerta) {
-                alertBox.innerHTML = mensagem;
-                alertBox.style.display = 'block';
-                tocarAlertaSonoro();
-            } else {
-                alertBox.style.display = 'none';
-                alertaTocando = false;
-            }
-            renderizarTabelaHoje();
-        }
-
-        // ==========================================
-        // UI & VISUALIZAÇÃO (HISTÓRICO)
-        // ==========================================
-        function toggleTema() {
-            document.body.classList.toggle('dark-mode');
-            localStorage.setItem('temaEscuro_nex_pro', document.body.classList.contains('dark-mode'));
-        }
-        if (localStorage.getItem('temaEscuro_nex_pro') === 'true') document.body.classList.add('dark-mode');
-
-        function toggleView() {
-            const dash = document.getElementById('view-dashboard');
-            const hist = document.getElementById('view-historico');
-            const btn = document.getElementById('btn-toggle-view');
-
-            if (dash.style.display !== 'none') {
-                dash.style.display = 'none';
-                hist.style.display = 'block';
-                btn.innerText = "⬅️ Voltar ao Painel";
-                atualizarSelectHistorico();
-            } else {
-                dash.style.display = 'grid';
-                hist.style.display = 'none';
-                btn.innerText = "📅 Auditoria & Histórico";
-            }
-        }
-
-        function atualizarSelectHistorico() {
-            const select = document.getElementById('select-data-historico');
-            select.innerHTML = '<option value="" disabled selected>Selecione a Data...</option>';
-            
-            Object.keys(bancoDeDados).forEach(data => {
-                const option = document.createElement('option');
-                option.value = data;
-                option.innerText = data === hoje ? `${data} (Hoje)` : data;
-                select.appendChild(option);
-            });
-        }
-
-        window.carregarHistoricoDia = function() {
-            const dataSelecionada = document.getElementById('select-data-historico').value;
-            const tbHist = document.querySelector('#tabela-historico tbody');
-            const ulLogs = document.getElementById('lista-auditoria');
-            
-            tbHist.innerHTML = '';
-            ulLogs.innerHTML = '';
-
-            if(bancoDeDados[dataSelecionada]) {
-                const dados = bancoDeDados[dataSelecionada];
+            const stats = {};
+            dados.forEach(linha => {
+                let atendente = linha[chaveAtendente] || 'Desconhecido';
+                let status = (linha[chaveStatus] || '').toString().toLowerCase().trim();
                 
-                if(dados.pausas.length === 0) {
-                    tbHist.innerHTML = '<tr><td colspan="6" class="text-muted">Nenhuma pausa registrada neste dia.</td></tr>';
+                if (!stats[atendente]) stats[atendente] = { total: 0, concluidos: 0, pendentes: 0 };
+
+                stats[atendente].total++;
+                if (status.includes('concluid') || status.includes('concluíd') || status.includes('resolvido') || status.includes('encerrado')) {
+                    stats[atendente].concluidos++;
                 } else {
-                    dados.pausas.forEach(pausa => {
-                        const statusBadge = pausa.horarioRetornoReal ? `<span class="badge bg-done">Concluído</span>` : `<span class="badge bg-late">Não Finalizado</span>`;
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td>${pausa.horarioSaida}</td>
-                            <td class="return-time">${pausa.horarioRetornoReal || '—'}</td>
-                            <td>${pausa.nome}</td>
-                            <td>${pausa.tipo}</td>
-                            <td>${pausa.observacao || '—'}</td>
-                            <td>${statusBadge}</td>
-                        `;
-                        tbHist.appendChild(tr);
-                    });
+                    stats[atendente].pendentes++;
                 }
+            });
 
-                if(dados.logs.length === 0) {
-                    ulLogs.innerHTML = '<li class="audit-item text-muted">Sem logs de sistema para este dia.</li>';
-                } else {
-                    [...dados.logs].reverse().forEach(log => {
-                        const li = document.createElement('li');
-                        li.className = 'audit-item';
-                        li.innerHTML = `<span class="audit-time">[${log.hora}]</span> ${log.msg}`;
-                        ulLogs.appendChild(li);
-                    });
+            atualizarDashboard(stats);
+        }
+
+        function atualizarDashboard(stats) {
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('actionContainer').classList.remove('hidden');
+
+            let totalAtendimentos = 0, totalConcluidos = 0, totalPendentes = 0;
+            let topOsAtendente = '-', maxPendentes = -1;
+            let bottomTaxaAtendente = '-', minTaxa = Infinity, textoMinTaxa = '';
+            const arrayAtendentes = [];
+
+            for (const [nome, info] of Object.entries(stats)) {
+                totalAtendimentos += info.total;
+                totalConcluidos += info.concluidos;
+                totalPendentes += info.pendentes;
+
+                if (info.pendentes > maxPendentes) { maxPendentes = info.pendentes; topOsAtendente = nome; }
+
+                let taxa = (info.total > 0) ? (info.concluidos / info.total) * 100 : 0;
+                if (info.total >= 3 && taxa < minTaxa) {
+                    minTaxa = taxa; bottomTaxaAtendente = nome;
+                    textoMinTaxa = `${Math.round(taxa)}% resolvidos (${info.concluidos}/${info.total})`;
+                }
+                arrayAtendentes.push({ nome, ...info });
+            }
+
+            if(minTaxa === Infinity) {
+                for (const [nome, info] of Object.entries(stats)) {
+                    let taxa = (info.total > 0) ? (info.concluidos / info.total) * 100 : 0;
+                    if (taxa < minTaxa) {
+                        minTaxa = taxa; bottomTaxaAtendente = nome;
+                        textoMinTaxa = `${Math.round(taxa)}% resolvidos`;
+                    }
                 }
             }
-        };
 
-        // Inicialização
-        renderizarTabelaHoje();
-        setInterval(verificarAlertas, 30000); 
-        setTimeout(verificarAlertas, 1000); 
-    </script>
-    
-    <!-- ========================================== -->
-    <!-- SISTEMA DE PROTEÇÃO (BLOQUEIO DE DEVTOOLS) -->
-    <!-- ========================================== -->
-    <script>
-        // Bloqueia o botão direito do mouse
-        document.addEventListener('contextmenu', event => event.preventDefault());
+            arrayAtendentes.sort((a, b) => b.total - a.total);
 
-        // Bloqueia F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
-        document.onkeydown = function(e) {
-            // F12
-            if (e.keyCode == 123) {
-                return false;
+            // Preenche DOM
+            document.getElementById('valTotal').innerText = totalAtendimentos;
+            document.getElementById('valSemOs').innerText = totalConcluidos;
+            document.getElementById('valPendentes').innerText = totalPendentes;
+            
+            document.getElementById('valTopOs').innerText = maxPendentes > 0 ? topOsAtendente : "Nenhuma O.S";
+            document.getElementById('valTopOsCount').innerText = maxPendentes > 0 ? `${maxPendentes} O.S geradas` : "-";
+
+            document.getElementById('valMinConcluidos').innerText = bottomTaxaAtendente;
+            document.getElementById('valMinConcluidosCount').innerText = textoMinTaxa;
+
+            // Preenche Tabela
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            arrayAtendentes.forEach(atend => {
+                const taxa = atend.total > 0 ? Math.round((atend.concluidos / atend.total) * 100) : 0;
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-700/30 hover:bg-slate-800/50 transition-colors">
+                        <td class="py-3 px-4 font-medium text-slate-200">${atend.nome}</td>
+                        <td class="py-3 px-4 text-slate-300">${atend.total}</td>
+                        <td class="py-3 px-4 text-emerald-400 font-semibold">${atend.concluidos}</td>
+                        <td class="py-3 px-4 text-rose-400 font-semibold">${atend.pendentes}</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-10 text-right text-slate-300">${taxa}%</span>
+                                <div class="w-full bg-slate-800 rounded-full h-2">
+                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: ${taxa}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Guarda objeto para historico
+            relatorioAtual = {
+                total: totalAtendimentos,
+                concluidos: totalConcluidos,
+                pendentes: totalPendentes
+            };
+
+            renderizarGraficos(arrayAtendentes, totalConcluidos, totalPendentes);
+        }
+
+        function renderizarGraficos(dados, totalConcluidos, totalPendentes) {
+            const nomes = dados.map(d => d.nome.split(' ')[0]); 
+            const concluidos = dados.map(d => d.concluidos);
+            const pendentes = dados.map(d => d.pendentes);
+
+            if(chartBarInstance) chartBarInstance.destroy();
+            if(chartPieInstance) chartPieInstance.destroy();
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+
+            const ctxBar = document.getElementById('chartAtendentes').getContext('2d');
+            chartBarInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: nomes,
+                    datasets: [
+                        { label: 'Concluídos (Sem O.S)', data: concluidos, backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Pendentes (Com O.S)', data: pendentes, backgroundColor: '#f43f5e', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const ctxPie = document.getElementById('chartProporcao').getContext('2d');
+            chartPieInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Concluídos (Sem O.S)', 'Pendentes (Geraram O.S)'],
+                    datasets: [{ data: [totalConcluidos, totalPendentes], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        // 3. SISTEMA DE HISTÓRICO (LocalStorage)
+        function salvarRelatorioNoHistorico() {
+            if(!relatorioAtual) return;
+            
+            const referencia = prompt("Digite o mês/ano de referência para este relatório (Ex: Agosto/2026):");
+            if(!referencia) return; // Cancelou
+
+            const dataRegistro = new Date().toLocaleDateString('pt-BR');
+            
+            const novoRegistro = {
+                id: Date.now(),
+                dataReg: dataRegistro,
+                ref: referencia,
+                total: relatorioAtual.total,
+                concluidos: relatorioAtual.concluidos,
+                pendentes: relatorioAtual.pendentes
+            };
+
+            let historico = JSON.parse(localStorage.getItem('nex_historico_os')) || [];
+            historico.push(novoRegistro);
+            localStorage.setItem('nex_historico_os', JSON.stringify(historico));
+
+            alert("Relatório salvo no histórico local com sucesso!");
+        }
+
+        function abrirModalHistorico() {
+            const modal = document.getElementById('modalHistorico');
+            const tbody = document.getElementById('tabelaHistorico');
+            
+            let historico = JSON.parse(localStorage.getItem('nex_historico_os')) || [];
+            
+            tbody.innerHTML = '';
+            if(historico.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-400">Nenhum relatório salvo ainda.</td></tr>';
+            } else {
+                // Inverte para o mais recente ficar em cima
+                historico.reverse().forEach(reg => {
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-700/30 hover:bg-slate-800/50">
+                            <td class="py-3 px-4 text-slate-300">${reg.dataReg}</td>
+                            <td class="py-3 px-4 font-bold text-slate-200">${reg.ref}</td>
+                            <td class="py-3 px-4 text-slate-300">${reg.total}</td>
+                            <td class="py-3 px-4 text-emerald-400">${reg.concluidos}</td>
+                            <td class="py-3 px-4 text-rose-400">${reg.pendentes}</td>
+                            <td class="py-3 px-4">
+                                <button onclick="excluirHistorico(${reg.id})" class="text-rose-500 hover:text-rose-400" title="Apagar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
             }
-            // Ctrl+Shift+I (Inspecionar)
-            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
-                return false;
-            }
-            // Ctrl+Shift+J (Console)
-            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
-                return false;
-            }
-            // Ctrl+U (Ver código-fonte)
-            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
-                return false;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalHistorico() {
+            document.getElementById('modalHistorico').classList.add('hidden');
+            document.getElementById('modalHistorico').classList.remove('flex');
+        }
+
+        function excluirHistorico(id) {
+            if(confirm("Tem certeza que deseja apagar este registro do histórico?")) {
+                let historico = JSON.parse(localStorage.getItem('nex_historico_os')) || [];
+                historico = historico.filter(reg => reg.id !== id);
+                localStorage.setItem('nex_historico_os', JSON.stringify(historico));
+                abrirModalHistorico(); // Atualiza a tabela
             }
         }
     </script>
